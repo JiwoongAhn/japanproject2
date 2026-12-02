@@ -448,12 +448,12 @@ export default function PostDetailScreen({ navigation, route }) {
             {/* 좋아요 */}
             <View style={styles.postFooter}>
               <TouchableOpacity style={[styles.likeButton, liked && styles.likeButtonActive]} onPress={handleLike} activeOpacity={0.7}>
-                <Ionicons name={liked ? 'heart' : 'heart-outline'} size={20} color={colors.like} />
-                <Text style={[styles.likeCount, liked && styles.likeCountActive]}>{post.like_count || 0}</Text>
+                <Ionicons name={liked ? 'heart' : 'heart-outline'} size={20} color={liked || (post.like_count || 0) > 0 ? colors.like : colors.reactionIdle} />
+                <Text style={[styles.likeCount, (liked || (post.like_count || 0) > 0) && styles.likeCountActive]}>{post.like_count || 0}</Text>
               </TouchableOpacity>
               <View style={styles.commentCountArea}>
-                <Ionicons name="chatbubble" size={18} color={colors.comment} />
-                <Text style={styles.commentCountText}>{comments.length}</Text>
+                <Ionicons name="chatbubble" size={18} color={comments.length > 0 ? colors.comment : colors.reactionIdle} />
+                <Text style={[styles.commentCountText, comments.length === 0 && { color: colors.reactionIdle }]}>{comments.length}</Text>
               </View>
 
               {/* 관심글 저장(북마크) — 오른쪽 끝 */}
@@ -772,7 +772,7 @@ const styles = StyleSheet.create({
   },
   likeCount: {
     ...typography.caption,
-    color: colors.textSecondary,
+    color: colors.reactionIdle,
   },
   likeCountActive: {
     color: colors.like,
