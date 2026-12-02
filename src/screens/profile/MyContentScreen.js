@@ -20,7 +20,7 @@ export default function MyContentScreen({ navigation }) {
     let mounted = true;
     supabase
       .from('posts_v') // 가린 창구 (보안 A1)
-      .select('id, title, category, created_at, like_count, post_comments(count)')
+      .select('id, title, category, created_at, like_count, post_comments:post_comments_v(count)')
       .eq('user_id', userId)
       .order('created_at', { ascending: false })
       .limit(3)

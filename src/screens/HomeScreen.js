@@ -163,7 +163,7 @@ export default function HomeScreen({ navigation }) {
         myUniversity
           ? supabase
               .from('posts_v') // 가린 창구 (보안 A1)
-              .select('*, post_comments(count)')
+              .select('*, post_comments:post_comments_v(count)')
               .eq('university', myUniversity)
               .order('created_at', { ascending: false })
               .limit(3)

@@ -33,13 +33,15 @@ export async function removeBookmark(postId, userId) {
 }
 
 // 내가 저장한 글 목록 (원글 조인). 삭제·숨김된 글은 제외.
+// 원글·댓글 수는 「가린 창구」 view 로 끼워 읽는다 — 원래 표를 끼우면 서버가 모든 칸(작성자 ID 포함)을 참조해
+//   익명 보호 2단계(작성자 ID 읽기 금지) 뒤에 권한 오류가 난다 (2026-12-03 실측: 게시판 목록이 비었음)
 // 반환: posts 형태 배열 + bookmarked_at 필드
 export async function getMyBookmarkedPosts(userId) {
   if (!userId) return [];
   const { data } = await supabase
     .from('post_bookmarks')
     .select(
-      'post_id, created_at, posts(id, title, category, body, created_at, like_count, is_hidden, post_comments(count))'
+      'post_id, created_at, posts:posts_v(id, title, category, body, created_at, like_count, is_hidden, post_comments:post_comments_v(count))'
     )
     .eq('user_id', userId)
     .order('created_at', { ascending: false });

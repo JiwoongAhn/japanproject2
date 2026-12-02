@@ -80,7 +80,7 @@ export default function PostListScreen({ navigation }) {
 
     let query = supabase
       .from('posts_v') // 가린 창구 (보안 A1)
-      .select('*, post_comments(count)')
+      .select('*, post_comments:post_comments_v(count)')
       .eq('university', universityName)
       .order('created_at', { ascending: false })
       .range(from, to);
@@ -132,7 +132,7 @@ export default function PostListScreen({ navigation }) {
     if (!universityName || searchText.trim()) return; // 검색 중엔 화면에서 칸을 숨긴다
     let query = supabase
       .from('posts_v') // 가린 창구 (보안 A1)
-      .select('*, post_comments(count)')
+      .select('*, post_comments:post_comments_v(count)')
       .eq('university', universityName)
       .gte('created_at', new Date(Date.now() - HOT_FALLBACK_DAYS * 86400000).toISOString())
       .order('created_at', { ascending: false })
@@ -166,7 +166,7 @@ export default function PostListScreen({ navigation }) {
     if (!universityName || postsCountRef.current === 0) return;
     let query = supabase
       .from('posts_v') // 가린 창구 (보안 A1)
-      .select('*, post_comments(count)')
+      .select('*, post_comments:post_comments_v(count)')
       .eq('university', universityName)
       .order('created_at', { ascending: false })
       .range(0, Math.max(postsCountRef.current, PAGE_SIZE) - 1);
