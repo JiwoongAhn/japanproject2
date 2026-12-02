@@ -24,24 +24,23 @@ import { computeMockSize } from '../../utils/layout';
 import { buildOnboardingCopy } from '../../utils/onboardingCopy';
 import { findUniversityByEmail, getUniversityLinks } from '../../utils/university';
 import {
-  TimetableMock,
+  HomeMock,
   ManabaPushMock,
   AssignmentMock,
-  ReviewMock,
-  CommunityMock,
-  OneTimeLoginMock,
+  FreeTimeMock,
+  ReviewBoardMock,
   MOCK_BACKGROUND,
 } from './onboardingMocks';
 
 // 슬라이드 key → 폰 목업 컴포넌트(실제 앱 화면을 축소한 그림, ./onboardingMocks).
 // 문구·구성은 utils/onboardingCopy 가 학교 링크로 결정한다.
+// 2026-12-02 개편: ① home ② manabaPush ③ assignment ④ timetable(+空き時間合わせ) ⑤ review(+掲示板) + 마지막 장
 const MOCK_BY_KEY = {
-  timetable: TimetableMock,
+  home: HomeMock,
   manabaPush: ManabaPushMock,
   assignment: AssignmentMock,
-  review: ReviewMock,
-  community: CommunityMock,
-  oneTimeLogin: OneTimeLoginMock,
+  timetable: FreeTimeMock,
+  review: ReviewBoardMock,
 };
 
 export default function OnboardingScreen({ navigation, route }) {
@@ -192,10 +191,9 @@ export default function OnboardingScreen({ navigation, route }) {
                 {mock.visible && (
                   <PhoneMockup width={mock.width} background={MOCK_BACKGROUND[slide.key]}>
                     <Mock
-                      targets={slide.targets}
-                      afterText={slide.afterText}
                       autoAdd={slide.autoAdd}
                       schoolName={university?.name}
+                      usesManaba={copy.showMailConnectCta}
                     />
                   </PhoneMockup>
                 )}
@@ -235,8 +233,20 @@ export default function OnboardingScreen({ navigation, route }) {
             <View style={styles.summaryBadge}>
               <Ionicons name="checkmark-done" size={40} color={colors.white} />
             </View>
-            <Text style={styles.summaryTitle}>準備はこれだけ！</Text>
-            <Text style={styles.summaryLead}>{copy.summaryLead}</Text>
+            <Text style={styles.summaryTitle}>{copy.finalTitle}</Text>
+            <Text style={styles.summaryLead}>{copy.finalLead}</Text>
+            {/* 로그인할 곳 (예전 「最初の1回だけ」 장을 여기로 합침) */}
+            {copy.finalTargets.length > 0 && (
+              <View style={styles.targetList}>
+                {copy.finalTargets.map((t) => (
+                  <View key={t} style={styles.targetRow}>
+                    <Ionicons name="lock-open-outline" size={18} color={colors.primary} />
+                    <Text style={styles.targetName}>{t}</Text>
+                    {copy.finalAuto && <Text style={styles.targetAuto}>自動でつながる</Text>}
+                  </View>
+                ))}
+              </View>
+            )}
             <View style={styles.summaryList}>
               {copy.summaryItems.map((t) => (
                 <View key={t} style={styles.summaryRow}>
@@ -368,6 +378,13 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     marginBottom: spacing.sm,
   },
+  targetList: { alignSelf: 'stretch', gap: spacing.sm, marginBottom: spacing.lg },
+  targetRow: {
+    flexDirection: 'row', alignItems: 'center', gap: spacing.sm,
+    backgroundColor: colors.gray50, borderRadius: radius.md, paddingVertical: spacing.md, paddingHorizontal: spacing.lg,
+  },
+  targetName: { ...typography.bodyStrong, color: colors.gray900, flex: 1 },
+  targetAuto: { ...typography.captionStrong, color: '#127C59' },
   summaryLead: {
     ...typography.body1,
     color: colors.gray600,

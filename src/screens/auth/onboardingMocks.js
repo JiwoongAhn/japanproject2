@@ -15,12 +15,11 @@ const APP_ICON = require('../../../assets/icon.png');
 
 // 슬라이드별 폰 화면 배경색(PhoneMockup 상태바 줄까지 같은 색으로)
 export const MOCK_BACKGROUND = {
+  home: colors.background,
   timetable: colors.background,
   manabaPush: MOCK_BG_LOCK,
   assignment: colors.background,
   review: colors.background,
-  community: colors.background,
-  oneTimeLogin: colors.white,
 };
 
 // 목업 화면 영역을 재서, 375 폭으로 그린 children 을 그 영역에 꼭 맞게 축소한다
@@ -122,63 +121,6 @@ const COURSES = [
   [3, 5, '情報リテラシー', '30201', pastel.sky],
 ];
 
-export function TimetableMock() {
-  return (
-    <MockScreen>
-      <View style={styles.page}>
-        <View style={styles.ttHead}>
-          <Text style={styles.ttTerm}>2026年 秋学期  ⇄</Text>
-          <View style={styles.rowBetween}>
-            <Text style={styles.bigTitle}>時間割</Text>
-            <View style={styles.row}>
-              <View style={styles.bulkChip}>
-                <Ionicons name="clipboard-outline" size={15} color={colors.primary} />
-                <Text style={styles.bulkChipText}>一括</Text>
-              </View>
-              <PillButton label="追加" />
-            </View>
-          </View>
-          <View style={[styles.row, { marginTop: 10 }]}>
-            <View style={styles.todayDot} />
-            <Text style={styles.todayText}>今日は <Text style={{ color: colors.primary, fontWeight: '700' }}>2コマ</Text></Text>
-          </View>
-        </View>
-
-        <View style={styles.gridCard}>
-          <View style={styles.dayRow}>
-            <View style={styles.periodCol} />
-            {DAYS.map((d, i) => (
-              <Text key={d} style={[styles.dayText, i === 0 && { color: colors.primary }]}>{d}</Text>
-            ))}
-          </View>
-          {PERIODS.map((p) => (
-            <View key={p.n} style={styles.periodRow}>
-              <View style={styles.periodCol}>
-                <Text style={styles.periodNum}>{p.n}</Text>
-                <Text style={styles.periodTime}>{p.t}</Text>
-              </View>
-              {DAYS.map((_, di) => {
-                const c = COURSES.find(([d, n]) => d === di && n === p.n);
-                return (
-                  <View key={di} style={[styles.cell, { backgroundColor: c ? c[4].bg : colors.gray50 }]}>
-                    {c && (
-                      <>
-                        <Text style={[styles.cellName, { color: c[4].text }]} numberOfLines={2}>{c[2]}</Text>
-                        <Text style={[styles.cellRoom, { color: c[4].text }]} numberOfLines={1}>{c[3]}</Text>
-                      </>
-                    )}
-                  </View>
-                );
-              })}
-            </View>
-          ))}
-        </View>
-      </View>
-      <TabBar active="timetable" />
-    </MockScreen>
-  );
-}
-
 // ─────────────────────────────────────────────────────────────
 // 2. manaba お知らせ — 잠금화면에 실제 푸시와 같은 형식(📢 제목 + 요약 본문)
 // ─────────────────────────────────────────────────────────────
@@ -186,17 +128,18 @@ export function ManabaPushMock() {
   return (
     <MockScreen>
       <View style={styles.lock}>
-        <Text style={styles.lockDate}>10月26日 月曜日</Text>
+        <Text style={styles.lockDate}>4月21日 火曜日</Text>
         <Text style={styles.lockTime}>9:41</Text>
         <View style={{ alignSelf: 'stretch', gap: 10, marginTop: 36 }}>
+          {/* AI 要約 ON 일 때의 실제 형식: 제목 = お知らせ 제목, 본문 = 「・」 3줄 */}
           <PushCard
-            title="📢 【休講】経営学概論（10/27 1限）"
-            body="10月27日（火）1限の経営学概論は休講です。補講日は後日お知らせします。"
+            title="📢 【休講】経営学概論（4/22 1限）"
+            body={'・4/22(水)1限は休講\n・補講は5/13 同じ教室\n・レポート締切は変更なし'}
           />
           <PushCard
             time="1時間前"
-            title="📢 レポート「第5回レポート」公開"
-            body={'経営学概論で新しいレポートが公開されました。\n📝 課題に追加しました（締切 10/30 23:59）'}
+            title="📢 manaba 新着通知"
+            body={'経営学概論 - レポート公開のお知らせ\n📝 課題に追加しました（締切 4/28 23:59）'}
           />
         </View>
       </View>
@@ -207,21 +150,18 @@ export function ManabaPushMock() {
 // ─────────────────────────────────────────────────────────────
 // 3. 課題 — 실제 AssignmentScreen 과 같은 카드 + 위에 「締切前日」 알림 배너
 // ─────────────────────────────────────────────────────────────
-const STATUS = {
-  pending: { label: '未提出', bg: pastel.peach.bg, text: pastel.peach.text },
-  submitted: { label: '提出済', bg: pastel.mint.bg, text: pastel.mint.text },
-};
 const ASSIGNMENTS_AUTO = [
-  { course: '経営学概論', title: '第5回レポート', due: '2026-10-27 23:59', dday: 'D-1', ddayColor: colors.warning, status: 'pending', auto: true },
-  { course: '応用英語Ⅰ', title: '小テスト Unit 6', due: '2026-10-29 16:25', dday: 'D-3', ddayColor: colors.primary, status: 'pending', auto: true },
-  { course: '心理学入門', title: 'コメントシート④', due: '2026-10-24 23:59', dday: '', status: 'submitted', auto: true },
+  { course: '経営学概論', title: '第5回レポート', due: '04-22 23:59', left: '明日まで', urgent: true, auto: true },
+  { course: '応用英語Ⅰ', title: '小テスト Unit 6', due: '04-24 16:25', left: 'あと3日', urgent: true, auto: true },
+  { course: '心理学入門', title: 'リアクションペーパー', due: '04-27 23:59', left: '提出済', done: true, auto: true },
 ];
 const ASSIGNMENTS_MANUAL = [
-  { course: '情報処理基礎', title: '課題3', due: '2026-10-27', dday: 'D-1', ddayColor: colors.warning, status: 'pending' },
-  { course: '英語コミュニケーション', title: 'エッセイ提出', due: '2026-11-02', dday: 'D-7', ddayColor: colors.textSecondary, status: 'pending' },
-  { course: '経済学入門', title: '小レポート', due: '2026-10-20', dday: '', status: 'submitted' },
+  { course: '情報処理基礎', title: '課題3', due: '04-22', left: '明日まで', urgent: true },
+  { course: '英語コミュニケーション', title: 'エッセイ提出', due: '04-28', left: 'あと7日' },
+  { course: '経済学入門', title: '小レポート', due: '04-25', left: '提出済', done: true },
 ];
 
+// 실제 AssignmentScreen(2026-12 개편)과 같은 카드: ○ · 과목 · 제목 · 마감 · 남은 날
 export function AssignmentMock({ autoAdd = false }) {
   const list = autoAdd ? ASSIGNMENTS_AUTO : ASSIGNMENTS_MANUAL;
   const first = list[0];
@@ -236,46 +176,38 @@ export function AssignmentMock({ autoAdd = false }) {
           </View>
           <PillButton label="追加" />
         </View>
-        <View style={[styles.row, { paddingHorizontal: 16, marginTop: 14, gap: 8 }]}>
-          {['全体', '未提出', '提出済', '期限超過'].map((f, i) => (
-            <View key={f} style={[styles.chip, i === 0 && styles.chipOn]}>
-              <Text style={[styles.chipText, i === 0 && styles.chipTextOn]}>{f}</Text>
+        <Text style={[styles.sectionLabel, { marginTop: 18, paddingHorizontal: 18 }]}>これからの課題</Text>
+        <View style={{ paddingHorizontal: 16, gap: 10 }}>
+          {list.map((a) => (
+            <View key={a.title} style={styles.asgCard}>
+              <Ionicons
+                name={a.done ? 'checkmark-circle' : 'ellipse-outline'}
+                size={28}
+                color={a.done ? colors.success : colors.gray400}
+                style={{ marginHorizontal: 12 }}
+              />
+              <View style={{ flex: 1 }}>
+                <Text style={styles.cardCourse}>{a.course}</Text>
+                <Text style={[styles.asgTitle, a.done && styles.asgTitleDone]}>{a.title}</Text>
+                <View style={[styles.row, { marginTop: 4, gap: 8 }]}>
+                  <Text style={styles.cardDue}>{a.due}</Text>
+                  {a.auto && <View style={styles.asgTag}><Text style={styles.asgTagText}>manaba</Text></View>}
+                </View>
+              </View>
+              <Text style={[styles.dday, { marginRight: 16, color: a.done ? '#127C59' : a.urgent ? colors.dangerText : colors.textSecondary }]}>
+                {a.left}
+              </Text>
             </View>
           ))}
         </View>
-        <Text style={styles.hint}>タップで状態切替 / ···で削除</Text>
-        <View style={{ paddingHorizontal: 16, gap: 12 }}>
-          {list.map((a) => {
-            const s = STATUS[a.status];
-            return (
-              <View key={a.title} style={styles.card}>
-                <View style={styles.rowBetween}>
-                  <Text style={styles.cardCourse} numberOfLines={1}>{a.course}</Text>
-                  <View style={styles.row}>
-                    <View style={[styles.statusBadge, { backgroundColor: s.bg }]}>
-                      <Text style={[styles.statusText, { color: s.text }]}>{s.label}</Text>
-                    </View>
-                    <Text style={styles.more}>···</Text>
-                  </View>
-                </View>
-                <Text style={styles.cardTitle}>{a.title}</Text>
-                {a.auto && (
-                  <View style={styles.autoBadge}>
-                    <Ionicons name="sparkles-outline" size={11} color={colors.primary} />
-                    <Text style={styles.autoBadgeText}>manabaから自動追加</Text>
-                  </View>
-                )}
-                <View style={styles.rowBetween}>
-                  <View style={styles.row}>
-                    <Ionicons name="calendar-outline" size={13} color={colors.textSecondary} />
-                    <Text style={styles.cardDue}>{a.due}</Text>
-                  </View>
-                  {!!a.dday && <Text style={[styles.dday, { color: a.ddayColor }]}>{a.dday}</Text>}
-                </View>
-              </View>
-            );
-          })}
+        <View style={[styles.rowBetween, { paddingHorizontal: 18, marginTop: 22 }]}>
+          <View style={styles.row}>
+            <Text style={styles.sectionLabelInline}>終わった課題（8）</Text>
+            <Ionicons name="chevron-down" size={16} color={colors.textSecondary} />
+          </View>
+          <Text style={[styles.sectionLabelInline, { color: colors.dangerText }]}>すべて削除</Text>
         </View>
+        <Text style={[styles.hint, { textAlign: 'left', paddingHorizontal: 18, marginTop: 4 }]}>締切が過ぎた課題はここにまとまります</Text>
       </View>
       {/* 마감 전날 18:00 알림 — 실제 deadline-reminder 문구 형식 */}
       <PushCard
@@ -296,50 +228,6 @@ const REVIEWS = [
   { name: '心理学入門', prof: '鈴木先生', stars: 5, score: '5.0', n: 4, tags: ['#おもしろい', '#おすすめ'], quote: '具体例が多くて分かりやすい。レポートはテーマ自由で書きやすかった。' },
 ];
 
-export function ReviewMock() {
-  return (
-    <MockScreen>
-      <View style={styles.page}>
-        <View style={styles.navHeader}>
-          <Ionicons name="chevron-back" size={26} color={colors.gray900} style={{ position: 'absolute', left: 16 }} />
-          <Text style={styles.navTitle}>講義評価</Text>
-        </View>
-        <View style={styles.search}>
-          <Ionicons name="search" size={18} color={colors.gray500} />
-          <Text style={styles.searchText}>授業名・教員名で検索</Text>
-        </View>
-        <Text style={styles.sectionLabel}>人気の講義評価</Text>
-        <View style={{ paddingHorizontal: 16, gap: 12 }}>
-          {REVIEWS.map((r) => (
-            <View key={r.name} style={styles.card}>
-              <View style={styles.rowBetween}>
-                <Text style={styles.reviewName}>{r.name}</Text>
-                <Text style={styles.stars}>
-                  {'★'.repeat(r.stars)}<Text style={{ color: colors.gray300 }}>{'★'.repeat(5 - r.stars)}</Text>
-                </Text>
-              </View>
-              <View style={[styles.rowBetween, { marginBottom: 10 }]}>
-                <Text style={styles.reviewProf}>{r.prof}</Text>
-                <Text style={styles.reviewScore}>{r.score} <Text style={styles.reviewCount}>({r.n})</Text></Text>
-              </View>
-              <View style={[styles.row, { gap: 6, marginBottom: 10 }]}>
-                {r.tags.map((t) => (
-                  <View key={t} style={styles.hashTag}><Text style={styles.hashTagText}>{t}</Text></View>
-                ))}
-              </View>
-              <Text style={styles.quote} numberOfLines={2}>“{r.quote}</Text>
-            </View>
-          ))}
-        </View>
-      </View>
-      <View style={styles.fab}>
-        <Text style={styles.fabText}>＋ 評価を書く</Text>
-      </View>
-      <TabBar active="timetable" />
-    </MockScreen>
-  );
-}
-
 // ─────────────────────────────────────────────────────────────
 // 5. 掲示板 — 실제 PostListScreen 의 HOT 카드 + 새 글 목록
 // ─────────────────────────────────────────────────────────────
@@ -353,113 +241,184 @@ const POSTS = [
   { cat: 'free', time: '1時間前', title: '今日の学食、カレー売り切れてた', preview: '12時半に行ったらもうなかった…', like: 12, comment: 5 },
 ];
 
-export function CommunityMock({ schoolName }) {
-  return (
-    <MockScreen>
-      <View style={styles.page}>
-        <View style={{ paddingHorizontal: 16, paddingTop: 8 }}>
-          <Text style={styles.ttTerm}>{schoolName || 'あなたの大学'}</Text>
-          <View style={styles.rowBetween}>
-            <Text style={styles.bigTitle}>掲示板</Text>
-            <PillButton label="投稿" />
-          </View>
-        </View>
-        <View style={[styles.search, { marginTop: 14 }]}>
-          <Ionicons name="search" size={18} color={colors.gray500} />
-          <Text style={styles.searchText}>投稿を検索...</Text>
-        </View>
-        <View style={[styles.row, { paddingHorizontal: 16, gap: 8, marginBottom: 16 }]}>
-          {['全体', '質問', '自由', '秘密', '情報'].map((f, i) => (
-            <View key={f} style={[styles.chip, i === 0 && { backgroundColor: colors.gray900 }]}>
-              <Text style={[styles.chipText, i === 0 && styles.chipTextOn]}>{f}</Text>
-            </View>
-          ))}
-        </View>
-        <View style={[styles.rowBetween, { paddingHorizontal: 16, marginBottom: 10 }]}>
-          <View style={styles.row}>
-            <Text style={styles.boardSection}>リアルタイム人気</Text>
-            <View style={styles.hotBadge}><Text style={styles.hotText}>HOT</Text></View>
-          </View>
-          <Text style={styles.boardSub}>直近7日</Text>
-        </View>
-        <View style={[styles.card, { marginHorizontal: 16 }]}>
-          <View style={styles.rowBetween}>
-            <View style={styles.row}>
-              <View style={styles.anonAvatar} />
-              <Text style={styles.anonText}>匿名</Text>
-            </View>
-            <Text style={styles.boardSub}>10/21 17:29</Text>
-          </View>
-          <Text style={[styles.postTitle, { marginTop: 8 }]}>履修登録、みんな何コマ入れてる？</Text>
-          <Text style={styles.postPreview} numberOfLines={1}>1年後期で20単位ってきつい？</Text>
-          <View style={[styles.rowBetween, { marginTop: 8 }]}>
-            <Text style={styles.boardSub}>質問</Text>
-            <Reactions like={9} comment={21} />
-          </View>
-        </View>
-        <View style={[styles.rowBetween, { paddingHorizontal: 16, marginTop: 20, marginBottom: 8 }]}>
-          <Text style={styles.boardSection}>新着</Text>
-          <Text style={styles.boardSub}>新しい順</Text>
-        </View>
-        {POSTS.map((p) => (
-          <View key={p.title} style={styles.postRow}>
-            <View style={styles.rowBetween}>
-              <View style={styles.row}>
-                <View style={[styles.catTag, { backgroundColor: `${CAT[p.cat].color}1F` }]}>
-                  <Text style={[styles.catTagText, { color: CAT[p.cat].color }]}>{CAT[p.cat].label}</Text>
-                </View>
-                <Text style={styles.anonText}>匿名</Text>
-              </View>
-              <Text style={styles.boardSub}>{p.time}</Text>
-            </View>
-            <Text style={[styles.postTitle, { marginTop: 8 }]}>{p.title}</Text>
-            <Text style={styles.postPreview} numberOfLines={1}>{p.preview}</Text>
-            <View style={{ marginTop: 8 }}><Reactions like={p.like} comment={p.comment} /></View>
-          </View>
-        ))}
-      </View>
-      <TabBar active="board" />
-    </MockScreen>
-  );
-}
-
 function Reactions({ like, comment }) {
   return (
     <View style={[styles.row, { gap: 12 }]}>
       <View style={styles.row}>
-        <Ionicons name="heart" size={16} color={colors.like} />
-        <Text style={[styles.reactText, { color: colors.like }]}>{like}</Text>
+        <Ionicons name="heart" size={16} color={like > 0 ? colors.like : colors.reactionIdle} />
+        <Text style={[styles.reactText, { color: like > 0 ? colors.like : colors.reactionIdle }]}>{like}</Text>
       </View>
       <View style={styles.row}>
-        <Ionicons name="chatbubble" size={15} color={colors.comment} />
-        <Text style={[styles.reactText, { color: colors.comment }]}>{comment}</Text>
+        <Ionicons name="chatbubble" size={15} color={comment > 0 ? colors.comment : colors.reactionIdle} />
+        <Text style={[styles.reactText, { color: comment > 0 ? colors.comment : colors.reactionIdle }]}>{comment}</Text>
       </View>
     </View>
   );
 }
 
 // ─────────────────────────────────────────────────────────────
-// 6. 최초 1회 로그인 — 실제 화면이 아닌 설명 그림 (실제 크기로 그려 축소)
+// ① 홈 — 실제 HomeScreen 의 「今日のまとめ」·「今日の時間割」·바로가기
 // ─────────────────────────────────────────────────────────────
-export function OneTimeLoginMock({ targets = [], afterText = '' }) {
+export function HomeMock({ schoolName, usesManaba = true }) {
   return (
     <MockScreen>
-      <View style={styles.oneTimeWrap}>
-        <View style={styles.oneTimeBadge}>
-          <Ionicons name="lock-open" size={48} color={colors.white} />
+      <View style={[styles.page, { paddingHorizontal: 16, paddingTop: 8, gap: 12 }]}>
+        <View style={styles.card}>
+          <Text style={styles.ttTerm}>4月21日 火曜日</Text>
+          <Text style={styles.homeHello}>おはようございます</Text>
+          <Text style={styles.ttTerm}>{schoolName || 'あなたの大学'}</Text>
         </View>
-        <Text style={styles.oneTimeStep}>最初の1回だけ</Text>
-        {targets.map((t) => (
-          <View key={t} style={styles.oneTimeRow}>
-            <Ionicons name="checkmark-circle" size={24} color={colors.primary} />
-            <Text style={styles.oneTimeRowText}>{t} にログイン</Text>
+        <View style={styles.card}>
+          <Text style={styles.boardSection}>今日のまとめ</Text>
+          <View style={[styles.row, { marginTop: 12 }]}>
+            {[
+              ['授業', '2', '次 2限', colors.primary],
+              ['課題', '1', '明日まで', colors.warning],
+              ...(usesManaba ? [['お知らせ', '3', '未読', colors.primary]] : []),
+            ].map(([label, n, sub, color]) => (
+              <View key={label} style={{ flex: 1, alignItems: 'center' }}>
+                <Text style={styles.homeLabel}>{label}</Text>
+                <Text style={[styles.homeNum, { color }]}>{n}</Text>
+                <Text style={styles.homeSub}>{sub}</Text>
+              </View>
+            ))}
           </View>
-        ))}
-        <View style={styles.oneTimeAfter}>
-          <Ionicons name="sync" size={20} color={colors.gray500} />
-          <Text style={styles.oneTimeAfterText}>{afterText}</Text>
+        </View>
+        <View style={styles.card}>
+          <View style={styles.rowBetween}>
+            <Text style={styles.boardSection}>今日の時間割</Text>
+            <Text style={styles.homeLink}>時間割を見る</Text>
+          </View>
+          {[
+            ['10:45', '応用英語Ⅰ', '2限  11204', pastel.peach.accent],
+            ['14:40', '線形代数', '4限  13105', pastel.lavender.accent],
+          ].map(([t, name, room, c]) => (
+            <View key={name} style={[styles.row, { marginTop: 12 }]}>
+              <Text style={styles.homeTime}>{t}</Text>
+              <View style={[styles.homeBar, { backgroundColor: c }]} />
+              <View>
+                <Text style={styles.homeCourse}>{name}</Text>
+                <Text style={styles.homeSub}>{room}</Text>
+              </View>
+            </View>
+          ))}
+        </View>
+        <View style={[styles.row, { gap: 12 }]}>
+          {[['star-outline', '講義評価'], ['chatbubble-ellipses-outline', '掲示板']].map(([icon, label]) => (
+            <View key={label} style={[styles.card, styles.row, { flex: 1, paddingVertical: 14 }]}>
+              <View style={styles.homeIcon}><Ionicons name={icon} size={18} color={colors.primary} /></View>
+              <Text style={styles.homeCourse}>{label}</Text>
+            </View>
+          ))}
         </View>
       </View>
+      <TabBar active="home" />
+    </MockScreen>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────
+// ④ 時間割 + 空き時間合わせ — 실제 FreeTimeScreen 처럼 「友達と共通」을 초록으로
+// ─────────────────────────────────────────────────────────────
+// 친구와 둘 다 비는 칸 [요일, 교시]
+const COMMON = [[1, 1], [4, 1], [2, 2], [3, 3], [0, 4], [4, 4]];
+
+export function FreeTimeMock() {
+  return (
+    <MockScreen>
+      <View style={styles.page}>
+        <View style={styles.navHeader}>
+          <Ionicons name="chevron-back" size={26} color={colors.gray900} style={{ position: 'absolute', left: 16 }} />
+          <Text style={styles.navTitle}>空き時間合わせ</Text>
+        </View>
+        <View style={[styles.row, { paddingHorizontal: 16, gap: 14, marginBottom: 10 }]}>
+          {[[colors.gray300, '授業あり'], [pastel.mint.accent, '友達と共通']].map(([c, t]) => (
+            <View key={t} style={styles.row}>
+              <View style={[styles.legendDot, { backgroundColor: c }]} />
+              <Text style={styles.homeSub}>{t}</Text>
+            </View>
+          ))}
+        </View>
+        <View style={styles.gridCard}>
+          <View style={styles.dayRow}>
+            <View style={styles.periodCol} />
+            {DAYS.map((d) => <Text key={d} style={styles.dayText}>{d}</Text>)}
+          </View>
+          {PERIODS.slice(0, 4).map((p) => (
+            <View key={p.n} style={styles.periodRow}>
+              <View style={styles.periodCol}><Text style={styles.periodNum}>{p.n}</Text></View>
+              {DAYS.map((_, di) => {
+                const c = COURSES.find(([d, n]) => d === di && n === p.n);
+                const common = COMMON.some(([d, n]) => d === di && n === p.n);
+                return (
+                  <View
+                    key={di}
+                    style={[styles.cell, { backgroundColor: c ? c[4].bg : common ? pastel.mint.bg : colors.gray50 },
+                      common && { borderWidth: 2, borderColor: pastel.mint.accent }]}
+                  >
+                    {c ? (
+                      <Text style={[styles.cellName, { color: c[4].text }]} numberOfLines={2}>{c[2]}</Text>
+                    ) : common ? (
+                      <Text style={[styles.cellName, { color: pastel.mint.text, textAlign: 'center', marginTop: 14 }]}>✓</Text>
+                    ) : null}
+                  </View>
+                );
+              })}
+            </View>
+          ))}
+        </View>
+        <View style={[styles.card, { marginHorizontal: 16, marginTop: 14, backgroundColor: pastel.mint.bg }]}>
+          <Text style={[styles.homeCourse, { color: pastel.mint.text, textAlign: 'center' }]}>
+            ゆきさんと 6コマ 共通の空き時間があります 🎉
+          </Text>
+        </View>
+      </View>
+      <TabBar active="timetable" />
+    </MockScreen>
+  );
+}
+
+// ─────────────────────────────────────────────────────────────
+// ⑤ 講義評価 + 掲示板 — 위는 講義評価 카드 2장, 아래는 掲示板 글 2개
+// ─────────────────────────────────────────────────────────────
+export function ReviewBoardMock() {
+  return (
+    <MockScreen>
+      <View style={[styles.page, { paddingTop: 10 }]}>
+        <Text style={[styles.boardSection, { paddingHorizontal: 18, marginBottom: 10, fontSize: 18 }]}>講義評価</Text>
+        <View style={{ paddingHorizontal: 16, gap: 10 }}>
+          {REVIEWS.slice(0, 2).map((r) => (
+            <View key={r.name} style={styles.card}>
+              <View style={styles.rowBetween}>
+                <Text style={styles.reviewName}>{r.name}</Text>
+                <Text style={styles.stars}>
+                  {'★'.repeat(r.stars)}<Text style={{ color: colors.gray300 }}>{'★'.repeat(5 - r.stars)}</Text>
+                </Text>
+              </View>
+              <View style={[styles.row, { gap: 6, marginVertical: 8 }]}>
+                {r.tags.map((t) => (
+                  <View key={t} style={styles.hashTag}><Text style={styles.hashTagText}>{t}</Text></View>
+                ))}
+              </View>
+              <Text style={styles.quote} numberOfLines={2}>“{r.quote}</Text>
+            </View>
+          ))}
+        </View>
+        <Text style={[styles.boardSection, { paddingHorizontal: 18, marginTop: 20, marginBottom: 8, fontSize: 18 }]}>掲示板</Text>
+        {POSTS.map((p) => (
+          <View key={p.title} style={styles.postRow}>
+            <View style={styles.row}>
+              <View style={[styles.catTag, { backgroundColor: `${CAT[p.cat].color}1F` }]}>
+                <Text style={[styles.catTagText, { color: CAT[p.cat].color }]}>{CAT[p.cat].label}</Text>
+              </View>
+              <Text style={styles.anonText}>匿名</Text>
+            </View>
+            <Text style={[styles.postTitle, { marginTop: 8 }]}>{p.title}</Text>
+            <View style={{ marginTop: 8 }}><Reactions like={p.like} comment={p.comment} /></View>
+          </View>
+        ))}
+      </View>
+      <TabBar active="board" />
     </MockScreen>
   );
 }
@@ -538,6 +497,25 @@ const styles = StyleSheet.create({
   cardDue: { ...typography.caption, color: colors.textSecondary, marginLeft: 4 },
   dday: { ...typography.captionStrong },
 
+  asgCard: { flexDirection: 'row', alignItems: 'center', backgroundColor: colors.surface, borderRadius: 16, paddingVertical: 14 },
+  asgTitle: { ...typography.bodyStrong, color: colors.textPrimary, marginTop: 1 },
+  asgTitleDone: { color: colors.textSecondary, textDecorationLine: 'line-through' },
+  asgTag: { backgroundColor: colors.primaryLight, borderRadius: 4, paddingHorizontal: 5, paddingVertical: 1 },
+  asgTagText: { fontSize: 11, fontWeight: '700', color: colors.primary },
+  sectionLabelInline: { ...typography.captionStrong, color: colors.textSecondary, marginRight: 4 },
+
+  // 홈
+  homeHello: { fontSize: 22, fontWeight: '800', color: colors.gray900, marginVertical: 2 },
+  homeLabel: { ...typography.caption, color: colors.textSecondary },
+  homeNum: { fontSize: 30, fontWeight: '800', marginVertical: 2 },
+  homeSub: { fontSize: 12, color: colors.textSecondary },
+  homeLink: { ...typography.caption, color: colors.primary },
+  homeTime: { width: 44, fontSize: 13, color: colors.textSecondary },
+  homeBar: { width: 4, height: 34, borderRadius: 2, marginRight: 10 },
+  homeCourse: { fontSize: 15, fontWeight: '600', color: colors.gray900 },
+  homeIcon: { width: 32, height: 32, borderRadius: 10, backgroundColor: colors.primaryLight, alignItems: 'center', justifyContent: 'center', marginRight: 10 },
+  legendDot: { width: 10, height: 10, borderRadius: 5, marginRight: 5 },
+
   // 講義評価
   navHeader: { height: 52, alignItems: 'center', justifyContent: 'center' },
   navTitle: { fontSize: 17, fontWeight: '700', color: colors.gray900 },
@@ -575,18 +553,4 @@ const styles = StyleSheet.create({
   catTagText: { fontSize: 12, fontWeight: '700' },
   reactText: { fontSize: 14, fontWeight: '600', marginLeft: 4 },
 
-  // 최초 1회 로그인
-  oneTimeWrap: { flex: 1, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 28, backgroundColor: colors.white },
-  oneTimeBadge: {
-    width: 96, height: 96, borderRadius: 48, backgroundColor: colors.primary,
-    alignItems: 'center', justifyContent: 'center', marginBottom: 22,
-  },
-  oneTimeStep: { fontSize: 21, fontWeight: '800', color: colors.gray900, marginBottom: 20 },
-  oneTimeRow: {
-    flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: colors.gray50,
-    borderRadius: 16, paddingVertical: 14, paddingHorizontal: 18, marginBottom: 10, width: '100%',
-  },
-  oneTimeRowText: { fontSize: 17, fontWeight: '700', color: colors.gray800 },
-  oneTimeAfter: { flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12 },
-  oneTimeAfterText: { fontSize: 15, fontWeight: '600', color: colors.gray500 },
 });
