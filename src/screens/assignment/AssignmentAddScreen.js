@@ -237,7 +237,9 @@ export default function AssignmentAddScreen({ navigation }) {
   const [courseName, setCourseName] = useState(prefill.courseName ?? '');
   const [title, setTitle]           = useState(prefill.title ?? '');
   const [dueDate, setDueDate]       = useState(prefill.dueDate ?? '');
-  const [status, setStatus]         = useState('pending');
+  const [status, setStatus]         = useState(prefill.status ?? 'pending');
+  // 課題 상세 창의 「編集」으로 왔으면 editId 가 있다 → 새로 만들지 않고 고친다 (2026-12-02)
+  const editId = prefill.editId ?? null;
   const [saving, setSaving]         = useState(false);
 
   // 필수값 검증 (순수 함수) — 무엇이 빠졌는지 함께 반환
@@ -269,13 +271,21 @@ export default function AssignmentAddScreen({ navigation }) {
         .ilike('name', courseName.trim())
         .maybeSingle();
 
-      const { error } = await supabase.from('assignments').insert({
-        user_id: user.id,
+      // course_label: 시간표에 없는 과목도 이름이 보이게 (예전엔 「未登録」으로 보였다)
+      const fields = {
         course_id: courseData?.id ?? null,
+        course_label: courseName.trim(),
         title: title.trim(),
         due_date: dueDate,
         status,
-      });
+      };
+      // 마감일을 바꾸면: manaba 가 준 시각은 버리고(그날 23:59 로) 마감 알림도 다시 보낸다
+      if (editId && dueDate !== prefill.dueDate) {
+        Object.assign(fields, { due_at: null, reminded_at: null, reminded_3d_at: null });
+      }
+      const { error } = editId
+        ? await supabase.from('assignments').update(fields).eq('id', editId)
+        : await supabase.from('assignments').insert({ user_id: user.id, ...fields });
 
       if (error) {
         Alert.alert('お知らせ', '課題を保存できませんでした');
@@ -303,7 +313,7 @@ export default function AssignmentAddScreen({ navigation }) {
           <TouchableOpacity onPress={() => navigation.goBack()} style={styles.headerSide} hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}>
             <Text style={styles.cancelText}>キャンセル</Text>
           </TouchableOpacity>
-          <Text style={styles.headerTitle}>課題を追加</Text>
+          <Text style={styles.headerTitle}>{editId ? '課題を編集' : '課題を追加'}</Text>
           <View style={styles.headerSide} />
         </View>
 

@@ -32,6 +32,8 @@ import AiReadingOverlay from '../../components/AiReadingOverlay';
 import { useAiTimetableImport } from '../../hooks/useAiTimetableImport';
 import { pickTimetableImages } from '../../utils/aiTimetableClient';
 import { AI_CONSENT_KEY } from '../../utils/aiTimetable';
+import { pendingSummary } from '../../utils/assignmentGroups';
+import { calcDday } from '../../utils/assignment';
 
 // 요일 레이블 (일본어)
 const DAYS = ['月', '火', '水', '木', '金'];
@@ -72,6 +74,8 @@ export default function TimetableScreen({ navigation }) {
   const ROW_HEIGHT = periodCount <= 5 ? 78 : periodCount <= 6 ? 70 : periodCount <= 8 ? 60 : 52;
 
   const [courses, setCourses] = useState([]);
+  // 「課題」 버튼 — 홈 말고도 課題로 들어갈 입구 (2026-12-02 사용자 요청: 탭은 살리지 않고 입구만 하나 더)
+  const [assignmentInfo, setAssignmentInfo] = useState({ count: 0, nearest: null });
   const [loading, setLoading] = useState(true);
   const [selectedCourse, setSelectedCourse] = useState(null);
   // 헤더 ⚙ → 「時間割の設定」 바텀시트 (2026-11-18: 빨간 「全て削除」 버튼을 화면에서 치우고 시트 안으로)
@@ -86,13 +90,17 @@ export default function TimetableScreen({ navigation }) {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) { setLoading(false); return; }
 
-    const { data, error } = await supabase
-      .from('courses')
-      .select('*')
-      .eq('user_id', user.id)
-      .eq('term', selectedTerm)
-      .order('day_of_week')
-      .order('period');
+    const [{ data, error }, { data: asg }] = await Promise.all([
+      supabase
+        .from('courses')
+        .select('*')
+        .eq('user_id', user.id)
+        .eq('term', selectedTerm)
+        .order('day_of_week')
+        .order('period'),
+      supabase.from('assignments').select('id, status, due_date, due_at').eq('user_id', user.id),
+    ]);
+    setAssignmentInfo(pendingSummary(asg ?? []));
 
     if (error) {
       // 부드러운 실패 문구
@@ -362,6 +370,23 @@ export default function TimetableScreen({ navigation }) {
                 </Text>
               </View>
             )}
+            <View style={{ flex: 1 }} />
+            <TouchableOpacity
+              style={styles.assignmentChip}
+              onPress={() => navigation.navigate('Assignment')}
+              activeOpacity={0.7}
+              accessibilityRole="button"
+              accessibilityLabel={`課題 ${assignmentInfo.count}件`}
+            >
+              <Ionicons name="document-text-outline" size={15} color={colors.primary} />
+              <Text style={styles.assignmentChipText}>
+                課題{assignmentInfo.count > 0 ? ` ${assignmentInfo.count}件` : ''}
+              </Text>
+              {assignmentInfo.nearest && calcDday(assignmentInfo.nearest.due_date).isUrgent && (
+                <View style={styles.assignmentDot} />
+              )}
+              <Ionicons name="chevron-forward" size={14} color={colors.gray400} />
+            </TouchableOpacity>
           </View>
 
           {/* ── 빈 상태: 수업이 하나도 없을 때 안내 (그리드는 아래에 그대로 유지) ── */}
@@ -686,6 +711,19 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
+  assignmentChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    backgroundColor: colors.surface,
+    borderRadius: radius.pill,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 6,
+    ...shadow.card,
+  },
+  assignmentChipText: { ...typography.captionStrong, color: colors.primary },
+  // 3일 안에 마감인 課題가 있으면 빨간 점
+  assignmentDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.danger },
   settingsButton: {
     padding: spacing.xs,
   },
