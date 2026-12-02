@@ -14,6 +14,11 @@ import PostDetailScreen from '../screens/community/PostDetailScreen';
 import PostEditScreen from '../screens/community/PostEditScreen';
 import ReleaseNotesScreen from '../screens/ReleaseNotesScreen';
 import BlockedUsersScreen from '../screens/community/BlockedUsersScreen';
+import AccountInfoScreen from '../screens/profile/AccountInfoScreen';
+import MyContentScreen from '../screens/profile/MyContentScreen';
+import NotificationSettingsScreen from '../screens/profile/NotificationSettingsScreen';
+import SchoolPrivacyScreen from '../screens/profile/SchoolPrivacyScreen';
+import AppSettingsScreen from '../screens/profile/AppSettingsScreen';
 import { colors } from '../constants/colors';
 import AnimatedTabBar from './AnimatedTabBar';
 import { TabBarScrollProvider } from './TabBarScrollContext';
@@ -26,6 +31,12 @@ function ProfileStackNavigator() {
   return (
     <ProfileStack.Navigator screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
       <ProfileStack.Screen name="ProfileMain" component={ProfileScreen} />
+      {/* マイページ 하위 화면 (iPhone 설정처럼 들어가는 5개) */}
+      <ProfileStack.Screen name="AccountInfo" component={AccountInfoScreen} />
+      <ProfileStack.Screen name="MyContent" component={MyContentScreen} />
+      <ProfileStack.Screen name="NotificationSettings" component={NotificationSettingsScreen} />
+      <ProfileStack.Screen name="SchoolPrivacy" component={SchoolPrivacyScreen} />
+      <ProfileStack.Screen name="AppSettings" component={AppSettingsScreen} />
       <ProfileStack.Screen name="MyPosts" component={MyPostsScreen} />
       <ProfileStack.Screen name="SavedPosts" component={SavedPostsScreen} />
       {/* 마이페이지에서 연 게시글은 이 스택 안에서 열어 뒤로가기가 마이페이지로 돌아가게 함 */}
