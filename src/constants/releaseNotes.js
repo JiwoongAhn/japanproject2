@@ -3,6 +3,19 @@
 //   releasedAt: 배포하는 날(JST). 이 날 뒤에 가입한 사람에게는 창을 띄우지 않는다
 //   icon: Ionicons 이름
 export const RELEASE_NOTES = [
+  // ⚠️ releasedAt 은 1.0.5 가 스토어에 나가는 날로 바꿀 것 (지금 값은 임시)
+  {
+    id: '2026-12-v105',
+    releasedAt: '2026-12-20',
+    label: '2026年12月',
+    popup: true,
+    items: [
+      { icon: 'checkbox-outline', title: '課題が見やすく', text: '締切が過ぎた課題は自動でまとまり、まとめて削除もできます' },
+      { icon: 'calendar-outline', title: '時間割から課題へ', text: '時間割の画面からすぐに課題を開けます' },
+      { icon: 'person-circle-outline', title: 'マイページをすっきり', text: 'iPhoneの設定のように、項目ごとに開けます' },
+      { icon: 'heart-outline', title: '反応がひと目で', text: 'いいね・コメントがある投稿に色がつきます' },
+    ],
+  },
   {
     id: '2026-11-home',
     releasedAt: '2026-11-26',

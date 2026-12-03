@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { NavigationContainer, createNavigationContainerRef } from '@react-navigation/native';
+import { initAnalytics, logScreen } from '../lib/analytics';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import * as Linking from 'expo-linking';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -70,6 +71,9 @@ const linking = {
 
 export default function AppNavigator() {
   const { session, profile, loading, pendingNotice, clearPendingNotice, bootStalled, retryBoot } = useAuth();
+
+  // 이용 상황 분석 — 저장된 켜기/끄기 설정을 먼저 반영
+  useEffect(() => { initAnalytics(); }, []);
 
   // 환영 화면 노출 여부 (첫 실행 1회 게이트, 개인정보 동의보다 앞). null=확인중
   const [welcomeSeen, setWelcomeSeen] = useState(null);
@@ -233,7 +237,13 @@ export default function AppNavigator() {
   };
 
   return (
-    <NavigationContainer ref={navigationRef} linking={linking}>
+    <NavigationContainer
+      ref={navigationRef}
+      linking={linking}
+      // 이용 상황 분석: 화면 이름만 기록 (lib/analytics — 끄기 스위치·개인정보 걸러내기 포함)
+      onReady={() => logScreen(navigationRef.getCurrentRoute()?.name)}
+      onStateChange={() => logScreen(navigationRef.getCurrentRoute()?.name)}
+    >
       {renderContent()}
     </NavigationContainer>
   );
