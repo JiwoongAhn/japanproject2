@@ -31,8 +31,7 @@
         "UIBackgroundModes": [
           "remote-notification"
         ]
-      },
-      "googleServicesFile": "./GoogleService-Info.plist"
+      }
     },
     "android": {
       "googleServicesFile": "./google-services.json",
@@ -58,14 +57,9 @@
         }
       ],
       "expo-web-browser",
-      "@react-native-firebase/app",
-      "@react-native-firebase/analytics",
       [
         "expo-build-properties",
         {
-          "ios": {
-            "useFrameworks": "static"
-          },
           "android": {
             "enableProguardInReleaseBuilds": true,
             "enableShrinkResourcesInReleaseBuilds": true
