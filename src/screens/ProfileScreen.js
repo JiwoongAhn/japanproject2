@@ -157,7 +157,7 @@ export default function ProfileScreen({ navigation }) {
 
   if (loading) {
     return (
-      <SafeAreaView style={styles.container}>
+      <SafeAreaView style={styles.container} edges={['top']}>
         <LoadingDots fullscreen />
       </SafeAreaView>
     );
@@ -168,7 +168,7 @@ export default function ProfileScreen({ navigation }) {
   const avatarLetter = studentId[0] ?? 'U';
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={styles.container} edges={['top']}>
       <ScrollView showsVerticalScrollIndicator={false} onScroll={handleScroll} scrollEventThrottle={16} contentContainerStyle={styles.scrollContent}>
 
         {/* ── 헤더 ── */}

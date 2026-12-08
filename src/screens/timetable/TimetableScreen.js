@@ -35,6 +35,14 @@ import { AI_CONSENT_KEY } from '../../utils/aiTimetable';
 import { pendingSummary } from '../../utils/assignmentGroups';
 import { calcDday } from '../../utils/assignment';
 
+// 남은 날을 사람 말로 — 課題 화면(AssignmentScreen)과 같은 말
+function dueWord(dueDate) {
+  const label = calcDday(dueDate).label;
+  if (label === 'D-Day') return '今日まで';
+  const n = Number(String(label).replace(/[^0-9]/g, '')) || 0;
+  return n === 1 ? '明日まで' : `あと${n}日`;
+}
+
 // 요일 레이블 (일본어)
 const DAYS = ['月', '火', '水', '木', '金'];
 // 교시 열(가장 왼쪽) 너비 — 시간 텍스트 공간 확보
@@ -301,7 +309,7 @@ export default function TimetableScreen({ navigation }) {
     : 0;
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={styles.container} edges={['top']}>
       {/* ── 상단 헤더 (토스 스타일) ── */}
       <View style={styles.header}>
         <View>
@@ -382,8 +390,9 @@ export default function TimetableScreen({ navigation }) {
               <Text style={styles.assignmentChipText}>
                 課題{assignmentInfo.count > 0 ? ` ${assignmentInfo.count}件` : ''}
               </Text>
+              {/* 3일 안 마감이 있으면 남은 날을 글자로 (2026-12-08: 빨간 점은 뜬금없다는 의견) — 課題 화면과 같은 말·색 */}
               {assignmentInfo.nearest && calcDday(assignmentInfo.nearest.due_date).isUrgent && (
-                <View style={styles.assignmentDot} />
+                <Text style={styles.assignmentDue}>· {dueWord(assignmentInfo.nearest.due_date)}</Text>
               )}
               <Ionicons name="chevron-forward" size={14} color={colors.gray400} />
             </TouchableOpacity>
@@ -722,8 +731,7 @@ const styles = StyleSheet.create({
     ...shadow.card,
   },
   assignmentChipText: { ...typography.captionStrong, color: colors.primary },
-  // 3일 안에 마감인 課題가 있으면 빨간 점
-  assignmentDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.danger },
+  assignmentDue: { ...typography.captionStrong, color: colors.dangerText },
   settingsButton: {
     padding: spacing.xs,
   },

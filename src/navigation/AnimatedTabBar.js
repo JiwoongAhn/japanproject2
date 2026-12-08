@@ -2,7 +2,6 @@ import React from 'react';
 import { Animated, View, TouchableOpacity, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors } from '../constants/colors';
-import { radius, shadow } from '../constants/spacing';
 import { useTabBarScroll } from './TabBarScrollContext';
 
 // 확장/축소 시 바의 콘텐츠 높이(안전영역 제외)
@@ -13,7 +12,7 @@ const LABEL_HEIGHT = 14;
 const ACTIVE = '#191F28';
 const INACTIVE = '#B0B8C1';
 
-// 토스 스타일: 화면 하단에 꽉 찬 전체폭 바 + 윗모서리만 둥글게.
+// 화면 하단에 꽉 찬 전체폭 흰 바 (윗선 한 줄).
 // 스크롤 내리면 라벨이 작아지며 사라지고 아이콘만 남아 바가 납작해진다.
 export default function AnimatedTabBar({ state, descriptors, navigation }) {
   const insets = useSafeAreaInsets();
@@ -93,9 +92,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-around',
     backgroundColor: colors.surface,
-    borderTopLeftRadius: radius.xl,
-    borderTopRightRadius: radius.xl,
-    ...shadow.tabBar,
+    // 2026-12-08 사용자: 반듯한 흰 바로 (둥근 모서리 사이로 회색 배경이 비쳤다) — 그림자 대신 아주 옅은 윗선
+    borderTopWidth: StyleSheet.hairlineWidth,
+    borderTopColor: colors.border,
   },
   item: {
     flex: 1,

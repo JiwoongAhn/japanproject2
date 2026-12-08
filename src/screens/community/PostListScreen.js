@@ -244,7 +244,7 @@ export default function PostListScreen({ navigation }) {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
+    <SafeAreaView style={styles.container} edges={['top']}>
 
       {/* ── 헤더 ── */}
       <View style={styles.header}>
