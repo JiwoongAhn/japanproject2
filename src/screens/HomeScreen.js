@@ -526,7 +526,8 @@ export default function HomeScreen({ navigation }) {
               </Text>
               {nearestAssignment && (
                 <Text style={[styles.heroDetail, { color: colors.dangerText, fontWeight: '700' }]} numberOfLines={1}>
-                  D-{nearestDday}
+                  {/* 課題 화면과 같은 말 (2026-12-08: 홈만 「D-1」로 남아 있었다) */}
+                  {nearestDday <= 0 ? '今日まで' : nearestDday === 1 ? '明日まで' : `あと${nearestDday}日`}
                 </Text>
               )}
             </TouchableOpacity>
