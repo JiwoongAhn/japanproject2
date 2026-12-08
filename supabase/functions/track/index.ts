@@ -3,8 +3,9 @@
 //   개인정보 방지: 이벤트 이름·값을 여기서 한 번 더 거른다 (앱 lib/analytics.js 와 같은 규칙)
 //   계정 ID·IP 는 Google 에 넘기지 않는다 (client_id 는 설치마다 앱이 만든 무작위 번호)
 //   필요한 Secret: GA_MEASUREMENT_ID (G-…), GA_API_SECRET — 없으면 조용히 아무것도 안 한다
-const MID = Deno.env.get('GA_MEASUREMENT_ID') ?? '';
-const SECRET = Deno.env.get('GA_API_SECRET') ?? '';
+// 붙여 넣을 때 앞뒤에 따라 들어간 공백·줄바꿈은 잘라 낸다 (2026-12-08: 공백 하나 때문에 Google 이 기록을 조용히 버렸다)
+const MID = (Deno.env.get('GA_MEASUREMENT_ID') ?? '').trim();
+const SECRET = (Deno.env.get('GA_API_SECRET') ?? '').trim();
 const NAME = /^[a-z][a-z0-9_]{0,39}$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/;
 
