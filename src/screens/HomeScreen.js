@@ -451,7 +451,8 @@ export default function HomeScreen({ navigation }) {
         <View style={styles.header}>
           <View style={styles.headerLeft}>
             <Text style={styles.dateText}>{dateStr}</Text>
-            <Text style={styles.greetingText} numberOfLines={1}>{greeting}</Text>
+            {/* 한 줄에 안 들어가면 글자를 조금 줄인다 — 안드로이드(Pixel 8)에서 「こんにちは！…」로 잘려 👋가 안 보였다 (2026-12-09) */}
+            <Text style={styles.greetingText} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75}>{greeting}</Text>
             <Text style={styles.universityText}>{universityInfo.name}</Text>
           </View>
           <View style={styles.avatar}>
@@ -738,8 +739,6 @@ export default function HomeScreen({ navigation }) {
           <Ionicons name="options-outline" size={16} color={colors.primary} />
           <Text style={styles.seeAll}>ホームの表示を変更</Text>
         </TouchableOpacity>
-
-        <View style={{ height: 32 }} />
       </ScrollView>
 
       <HomeDisplaySheet visible={displaySheetVisible} onClose={() => setDisplaySheetVisible(false)} usesManaba={!!links.manabaUrl} />
@@ -770,7 +769,9 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     paddingTop: spacing.md,
-    paddingBottom: 84,
+    // 탭 바는 화면 아래 자기 자리를 따로 차지하므로(AnimatedTabBar) 큰 여백이 필요 없다.
+    // 「ホームの表示を変更」을 누를 수 있을 만큼만 남긴다 (2026-12-09 사용자 요청: 회색 여백 줄이기)
+    paddingBottom: spacing.sm,
   },
 
   // 헤더 (흰색 카드)

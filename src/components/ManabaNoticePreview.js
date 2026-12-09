@@ -46,6 +46,9 @@ function NoticeRow({ item, first, last, onDismiss, onPressItem }) {
     <Swipeable
       ref={swipeRef}
       overshootRight={false}
+      // 조금만 밀어도(20) 열린 채로 멈춘다. 기본값(버튼 폭의 절반)이면 놓는 순간
+      // 원래 자리로 돌아가 既読 버튼을 누를 수 없었다 (2026-12-09 아이폰 실기)
+      rightThreshold={20}
       onSwipeableWillOpen={() => { openRef.current = true; }}
       onSwipeableWillClose={() => { openRef.current = false; }}
       renderRightActions={() => (

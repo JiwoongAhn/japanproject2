@@ -6,7 +6,7 @@ export const RELEASE_NOTES = [
   // ⚠️ releasedAt 은 1.0.5 가 스토어에 나가는 날로 바꿀 것 (지금 값은 임시)
   {
     id: '2026-12-v105',
-    releasedAt: '2026-12-20',
+    releasedAt: '2026-12-09',
     label: '2026年12月',
     popup: true,
     items: [

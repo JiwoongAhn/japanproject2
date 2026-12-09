@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
   View,
   Text,
@@ -92,8 +92,12 @@ export default function TimetableScreen({ navigation }) {
   const todayColor = colors.primary;
 
   // Supabase에서 본인 수업 목록 불러오기
+  // 뼈대(스켈레톤)는 처음 불러올 때만. 課題 창 같은 위에 뜬 창을 닫고 돌아올 때는
+  // 지금 화면을 그대로 둔 채 뒤에서 조용히 새로 고친다 (2026-12-09: 닫을 때 깜빡임).
+  // 학기(春/秋)를 바꿨을 때는 다른 내용이므로 다시 뼈대를 보여 준다.
+  const loadedTermRef = useRef(null);
   const fetchCourses = useCallback(async () => {
-    setLoading(true);
+    if (loadedTermRef.current !== selectedTerm) setLoading(true);
 
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) { setLoading(false); return; }
@@ -115,6 +119,7 @@ export default function TimetableScreen({ navigation }) {
       Alert.alert('お知らせ', '時間割をうまく取得できませんでした');
     } else {
       setCourses(data || []);
+      loadedTermRef.current = selectedTerm;
     }
     setLoading(false);
   }, [selectedTerm]);
