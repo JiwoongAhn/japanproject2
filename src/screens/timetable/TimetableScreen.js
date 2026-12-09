@@ -371,7 +371,7 @@ export default function TimetableScreen({ navigation }) {
       {loading ? (
         <TimetableSkeleton />
       ) : (
-        <ScrollView showsVerticalScrollIndicator={false} onScroll={handleScroll} scrollEventThrottle={16} contentContainerStyle={{ paddingBottom: spacing.huge * 2 }}>
+        <ScrollView showsVerticalScrollIndicator={false} onScroll={handleScroll} scrollEventThrottle={16} contentContainerStyle={{ paddingBottom: spacing.sm }}>{/* 아래 여백은 탭 바가 따로 챙긴다 — 회색 빈칸만 남아 줄임 (2026-12-09 사용자 요청) */}
           {/* ── 오늘 수업 요약 (전체 삭제는 헤더 ⚙ 시트로 옮김) ── */}
           {/*   주말에도 줄 자체는 남겨 아래 시간표 위치가 요일마다 달라지지 않게 한다 */}
           <View style={styles.summaryRow}>

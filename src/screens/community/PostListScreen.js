@@ -381,11 +381,10 @@ export default function PostListScreen({ navigation }) {
               )}
             </View>
           }
-          // 더보기 버튼 + 하단 여백 (탭바 가림 방지)
+          // 더 불러오는 중 표시. 아래 여백은 listContent 의 paddingBottom 하나로만 (탭 바가 자기 자리를 따로 차지함)
           ListFooterComponent={
             <>
               {loadingMore && <LoadingDots size={7} style={{ paddingVertical: spacing.lg }} />}
-              <View style={{ height: spacing.xxxl }} />
             </>
           }
           renderItem={({ item: post }) => {
@@ -558,7 +557,8 @@ const styles = StyleSheet.create({
   // ── 게시글 목록 ───────────────────────────────
   listContent: {
     paddingTop: spacing.xs,
-    paddingBottom: 100,
+    // 2026-12-09 사용자 요청: 스크롤 끝 회색 빈칸 줄이기 (100+32 → 8)
+    paddingBottom: spacing.sm,
   },
   // 새 글 목록 = 흰 바탕에 구분선만 있는 평평한 줄 (목업 ③)
   postCard: {
