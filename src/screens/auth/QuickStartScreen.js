@@ -7,6 +7,7 @@ import { colors } from '../../constants/colors';
 import { typography } from '../../constants/typography';
 import { spacing, radius } from '../../constants/spacing';
 import { supabase } from '../../lib/supabase';
+import { logEvent } from '../../lib/analytics';
 import { useAuth } from '../../lib/AuthProvider';
 import Button from '../../components/Button';
 import InfoNote from '../../components/InfoNote';
@@ -46,6 +47,7 @@ export default function QuickStartScreen() {
   const finish = async (stepKey) => {
     if (finishing || !session?.user) return;
     setFinishing(true);
+    logEvent('quickstart_choice', { step: stepKey || 'later' });
     const flag = stepKey ? FLAG_BY_STEP[stepKey] : null;
     if (flag) await AsyncStorage.setItem(flag, '1').catch(() => {});
 

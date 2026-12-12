@@ -158,7 +158,7 @@ iOS·Android 출시 중(현재 1.0.4). 가입 사용자 22명(国士舘大学 19
 
 ### 3-3. 통지 흐름 — Cloudflare가 메일을 받아요
 - manaba는 앱에 직접 알려주는 기능이 없어요. 그래서 **"manaba 알림 메일을 앱 서버가 대신 받는"** 방식을 써요. 학교 Microsoft 계정 연동(MS Graph)은 학교가 막아서 2026-06에 폐기했어요.
-- 학생은 manaba 리마인더 설정의 「携帯メールアドレス」에 자기 전용 주소를 한 번 등록해요. 비밀번호는 필요 없어요.
+- 학생은 manaba 리마인더 설정의 「メールアドレス」 칸에 자기 전용 주소를 한 번 등록해요(2026-12-12~ 기본 「アプリだけ」 — 앱이 칸과 인증코드를 대신 채우고 학생은 「設定」·「認証する」만). 두 칸(メール·携帯) 모두 우리 주소여도 통지는 1번만 와요. 메일로도 받고 싶으면 マイページ → 通知 「manabaの受け取り方」. 판단 규칙 = `utils/manabaReminder.js`, manaba 화면 스크립트 = `utils/manabaReminderScripts.js`
 - Cloudflare Email Routing이 `*@unipas.app`으로 온 메일을 모두 워커(`cloudflare/mail-inbound-worker`)로 보내요. 워커는 공유 비밀값을 붙여 `mail-inbound`를 불러요.
 
 ### 3-4. OTA 업데이트 — "심사 없이 고치기"

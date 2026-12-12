@@ -403,13 +403,12 @@ export default function HomeScreen({ navigation }) {
   }, [anySheet]);
 
   // 안내 창·홈 배너 공통: 단계에 맞는 곳으로 보낸다
-  //   none → 메일 연결 온보딩(처음부터) / pending → manaba 연결 화면 / no-push → 허용 팝업 또는 설정 앱
+  //   none·pending → manaba 연결 화면 / no-push → 허용 팝업 또는 설정 앱
   //   (예전 no-push 배너는 마이페이지로만 가서, 알림을 켤 방법이 없었다)
   const handleSetupAction = async () => {
-    if (setupStage === 'none') {
-      navigation.navigate('MailConnectOnboarding');
-    } else if (setupStage === 'pending') {
-      // 2026-12-12 경량화: 주소 안내 화면 없이 manaba 연결 화면(칸 자동 채우기)으로 바로
+    if (setupStage === 'none' || setupStage === 'pending') {
+      // 2026-12-12 경량화: 소개 슬라이드·주소 안내 화면 없이 manaba 연결 화면(칸 자동 채우기)으로 바로.
+      // 주소 발급도 그 화면이 한다(mail-provision 은 여러 번 불러도 같은 주소)
       navigation.navigate('ManabaReminderSetup');
     } else if (setupStage === 'no-push') {
       if (pushAction === 'settings') {

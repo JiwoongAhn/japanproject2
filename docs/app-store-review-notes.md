@@ -14,12 +14,13 @@ This app is gated by school-email verification. Normal users receive a one-time
 code at their university email. For App Review we provide a demo account that
 bypasses email delivery:
 
-1. On the first screen, tap through the privacy policy consent (scroll to the
-   bottom, check the box, tap "同意して始める").
+1. On the first screen, tap "同意してはじめる" (the Terms of Service and
+   Privacy Policy can be read from the links just above the button).
 2. Select university: 国士舘大学 (Kokushikan University).
 3. Email: appreview@kokushikan.ac.jp
 4. Tap to send code, then on the next screen enter code: 482915
 5. You will be logged into a demo account with sample timetable and a sample post.
+   (If a "はじめの2ステップ" screen appears, tap "あとで" to go to the home screen.)
 
 == About this app ==
 UniOne is a campus-life app for Japanese university students (timetable,
@@ -38,8 +39,8 @@ filter on posting, and automatic hiding of content reported by 3+ distinct users
 
 == Privacy / Tracking ==
 No third-party analytics, advertising, or tracking SDKs are used (no ATT prompt).
-Data is used only for app functionality. Privacy policy is shown on first launch
-and in My Page.
+Data is used only for app functionality. The Terms of Service and Privacy Policy are linked on the first
+screen (consent is given by tapping "同意してはじめる") and are always available in My Page.
 ```
 
 ---

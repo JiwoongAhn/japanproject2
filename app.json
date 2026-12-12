@@ -3,7 +3,7 @@
     "name": "UniOne",
     "slug": "unipas",
     "scheme": "unione",
-    "version": "1.0.5",
+    "version": "1.0.6",
     "runtimeVersion": {
       "policy": "fingerprint"
     },

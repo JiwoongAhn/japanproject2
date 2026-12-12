@@ -33,7 +33,7 @@ japanproject/
 ├── App.js                 시작점 (아이패드 WideScreenContainer)
 ├── src/
 │   ├── screens/           HomeScreen·ProfileScreen·AssignmentScreen·SchoolWebViewScreen
-│   │   ├── auth/          Welcome·PrivacyConsent·UniversitySelect·SchoolPortalAuth·OtpVerification·AcEmailInput·Onboarding·MailConnectOnboarding
+│   │   ├── auth/          Welcome·PrivacyConsent·UniversitySelect·SchoolPortalAuth·OtpVerification·AcEmailInput·PushPriming·QuickStart·Onboarding·MailConnectOnboarding
 │   │   ├── timetable/     Timetable·CourseAdd·CourseDetailModal·BulkAddInput/Preview·FreeTime·CourseReview*
 │   │   ├── community/     PostList·PostDetail·PostCreate·PostEdit·MyPosts·SavedPosts·BlockedUsers
 │   │   ├── manaba/        ManabaLogin·ManabaNoticeList/Detail·ManabaReminderSetup
@@ -67,10 +67,13 @@ japanproject/
 
 **인증 화면 흐름:**
 ```
-UniversitySelect → SchoolPortalAuth(이메일+OTP발송) → OtpVerification(코드입력)
-  └ 신규 회원: AcEmailInput(닉네임) → Onboarding
+Welcome(약관 링크 + 「同意してはじめる」 = 동의까지) → UniversitySelect → SchoolPortalAuth(이메일+OTP발송) → OtpVerification(코드입력)
+  └ 신규 회원: AcEmailInput(닉네임) → PushPriming → QuickStart(「はじめのNステップ」: manaba·時間割)
   └ 기존 회원: MainTab
 ```
+(약관 버전이 바뀐 기존 사용자만 PrivacyConsent 재동의. 기능 소개 슬라이드 OnboardingScreen 은 マイページ 「使い方をもう一度見る」 전용)
+
+**manaba 통지 연결(2026-12-12~):** `ManabaReminderSetupScreen` 하나로. 앱이 manaba 「メールアドレス」 칸에 `{token}@unipas.app`을 채우고 인증코드도 칸에 넣는다 — 제출(「設定」·「認証する」)은 **항상 학생이 누른다**. 기본 「アプリだけ」(두 칸 다 우리 주소여도 통지 1번), 원래 주소는 기기에만(`ORIGINAL_MAIL_KEY`). 판단 = `utils/manabaReminder.js`(planForPage·planForPoll, 시나리오 테스트 MR-S*), manaba 화면 글자 기준 스크립트 = `utils/manabaReminderScripts.js` — manaba 화면 문구가 바뀌면 여기와 테스트 골격을 고칠 것(GA 이벤트 `manaba_fill` ok=0 이 늘면 신호). 코드 확인은 `mail_subscriptions` 본인 행 직접 조회(3초→2분 뒤 8초, 백그라운드 땐 쉼)
 
 ---
 

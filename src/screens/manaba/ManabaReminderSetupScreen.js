@@ -13,6 +13,7 @@ import BottomSheet from '../../components/BottomSheet';
 import InfoNote from '../../components/InfoNote';
 import LoadingDots from '../../components/LoadingDots';
 import { supabase } from '../../lib/supabase';
+import { logEvent } from '../../lib/analytics';
 import { manabaOriginFrom, supportsManaba, UNIPAS_USER_AGENT } from '../../constants/manaba';
 import { findUniversityByEmail, getUniversityLinks } from '../../utils/university';
 import { useAuth } from '../../lib/AuthProvider';
@@ -229,6 +230,23 @@ export default function ManabaReminderSetupScreen({ navigation, route }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase, session?.user?.id]);
 
+  // 이용 상황 기록 (숫자·짧은 값만 — 개인정보 없음). 포스터 홍보 뒤 「끝까지 가는 비율·걸린 시간」을 보기 위해 (2026-12-12)
+  const openedAtRef = useRef(Date.now());
+  const importedWhileWaitingRef = useRef(false);
+  useEffect(() => {
+    logEvent('manaba_setup_open', { mode });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  useEffect(() => {
+    if (phase !== 'done') return;
+    logEvent('manaba_setup_done', {
+      mode,
+      minutes: Math.round((Date.now() - openedAtRef.current) / 60000),
+      timetable_while_waiting: importedWhileWaitingRef.current ? 1 : 0,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [phase]);
+
   const goTo = (url) => {
     if (!url || redirectsRef.current >= 10) return;
     redirectsRef.current += 1;
@@ -249,6 +267,8 @@ export default function ManabaReminderSetupScreen({ navigation, route }) {
       else if (msg.type === 'loginProbe') handleLoginProbe(msg);
       else if (msg.type === 'reminderPage') handleReminderPage(msg);
       else if (msg.type === 'fillResult') {
+        // 자동 입력이 실제 manaba 화면에서 실패하면 여기서 숫자로 보인다 (화면 구조 변경 감지)
+        logEvent('manaba_fill', { target: msg.target, ok: !!msg.ok });
         if (msg.target === 'address') setAddressFillFailed(!msg.ok);
         else if (msg.target === 'code') setCodeFillFailed(!msg.ok);
       }
@@ -311,6 +331,8 @@ export default function ManabaReminderSetupScreen({ navigation, route }) {
 
   // 기다리는 동안 시간표 — 이 화면은 뒤에 열어 둔 채(코드 확인 계속), 저장하면 여기로 돌아온다
   const handleImportWhileWaiting = () => {
+    importedWhileWaitingRef.current = true;
+    logEvent('import_while_waiting', {});
     navigation.navigate('SchoolWeb', {
       url: timetableUrl,
       title: '時間割の取り込み',

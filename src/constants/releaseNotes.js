@@ -3,13 +3,13 @@
 //   releasedAt: 배포하는 날(JST). 이 날 뒤에 가입한 사람에게는 창을 띄우지 않는다
 //   icon: Ionicons 이름
 export const RELEASE_NOTES = [
-  // 2026-12-12 첫 설정 경량화 — 먼저 OTA 로 개발자 폰에서 실제 manaba 로 시험하는 단계라 창은 끔.
-  // 시험이 끝나 1.0.6 으로 낼 때 popup: true 로 바꾸고 releasedAt 을 그날로.
+  // 2026-12-12 첫 설정 경량화 — 개발자 폰 시험(OTA) 완료 → 1.0.6 과 함께 창을 켠다.
+  // ⚠️ releasedAt 은 1.0.6 이 스토어에 나가는 날로 바꿀 것 (지금 값은 빌드한 날)
   {
     id: '2026-12-setup',
     releasedAt: '2026-12-12',
     label: '2026年12月',
-    popup: false,
+    popup: true,
     items: [
       { icon: 'notifications-outline', title: '通知は1回だけに', text: 'manabaの通知がメールと重ならないよう、アプリだけで受け取れます（マイページ → 通知）' },
       { icon: 'flash-outline', title: 'manabaの設定がかんたんに', text: 'アドレスと確認コードはアプリが入力します' },

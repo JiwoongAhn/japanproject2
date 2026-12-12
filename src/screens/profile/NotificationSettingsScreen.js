@@ -162,10 +162,8 @@ export default function NotificationSettingsScreen({ navigation }) {
             value={forwardValue}
             // 흰 바탕 위 작은 글씨라 명암비 4.5 이상인 진한 초록·주황 (앱 기본 success·warning 은 너무 옅다)
             valueColor={forwardStatus === 'verified' ? '#127C59' : forwardStatus === 'pending' ? '#A55718' : undefined}
-            // 첫 설정(none)만 인트로부터, 이미 시작했으면 manaba 연결 화면(칸 자동 채우기)으로 바로
-            onPress={() => (forwardStatus === 'none'
-              ? navigation.navigate('MailConnectOnboarding')
-              : navigation.navigate('ManabaReminderSetup'))}
+            // 2026-12-12 경량화: 처음이든 이어서든 manaba 연결 화면(칸 자동 채우기)으로 바로
+            onPress={() => navigation.navigate('ManabaReminderSetup')}
           />
           {/* 받는 방법 — 기본은 앱으로 1번만. 원하면 언제든 메일로도 (2026-12-12 사용자 요구: 설명을 꼭 넣을 것) */}
           {forwardStatus === 'verified' && (
