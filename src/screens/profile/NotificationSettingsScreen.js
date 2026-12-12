@@ -129,6 +129,19 @@ export default function NotificationSettingsScreen({ navigation }) {
   const deliveryNote = `最近の通知：${lastDelivered ? `${formatTimeAgo(lastDelivered)}に受信` : 'まだありません'}` +
     (recentFailed > 0 ? `\n⚠️ 一部の通知が届かなかった可能性があります（${recentFailed}件）` : '');
 
+  // 받는 방법 고르기 → manaba 연결 화면이 그에 맞게 칸을 채운다 (설정·認証은 학생이 누름)
+  const handleReceiveMode = () => {
+    Alert.alert(
+      'manabaの受け取り方',
+      'アプリだけ：通知は1回だけ届きます（おすすめ）\nメールでも受け取る：同じお知らせがメールとアプリで2回届きます',
+      [
+        { text: 'キャンセル', style: 'cancel' },
+        { text: 'アプリだけ', onPress: () => navigation.navigate('ManabaReminderSetup', { mode: 'appOnly' }) },
+        { text: 'メールでも受け取る', onPress: () => navigation.navigate('ManabaReminderSetup', { mode: 'mailToo' }) },
+      ]
+    );
+  };
+
   return (
     <SettingsScreen title="通知" navigation={navigation}>
       <SettingsGroup>
@@ -149,9 +162,19 @@ export default function NotificationSettingsScreen({ navigation }) {
             value={forwardValue}
             // 흰 바탕 위 작은 글씨라 명암비 4.5 이상인 진한 초록·주황 (앱 기본 success·warning 은 너무 옅다)
             valueColor={forwardStatus === 'verified' ? '#127C59' : forwardStatus === 'pending' ? '#A55718' : undefined}
-            // 첫 설정(none)만 인트로부터, 이미 시작했으면 설정 안내로 바로
-            onPress={() => navigation.navigate('MailConnectOnboarding', forwardStatus === 'none' ? undefined : { mode: 'settings' })}
+            // 첫 설정(none)만 인트로부터, 이미 시작했으면 manaba 연결 화면(칸 자동 채우기)으로 바로
+            onPress={() => (forwardStatus === 'none'
+              ? navigation.navigate('MailConnectOnboarding')
+              : navigation.navigate('ManabaReminderSetup'))}
           />
+          {/* 받는 방법 — 기본은 앱으로 1번만. 원하면 언제든 메일로도 (2026-12-12 사용자 요구: 설명을 꼭 넣을 것) */}
+          {forwardStatus === 'verified' && (
+            <SettingsRow
+              label="manabaの受け取り方"
+              hint="おすすめは「アプリだけ」（通知は1回だけ）。メールでも受け取ると、同じお知らせがメールとアプリで2回届きます"
+              onPress={handleReceiveMode}
+            />
+          )}
           {/* 課題 자동 추가·AI 요약 — 메일 전달을 시작한 사람만 (전달 설정 행이 있어야 저장된다) */}
           {forwardStatus !== 'none' && (
             <SettingsRow

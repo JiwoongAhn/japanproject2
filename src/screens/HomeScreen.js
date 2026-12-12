@@ -250,7 +250,8 @@ export default function HomeScreen({ navigation }) {
       // 설정 화면이 바로 열리므로 「まだ終わっていない設定」 안내 창은 이번 실행에서 띄우지 않는다
       setupPromptShownThisLaunch = true;
       setSetupSheetVisible(false);
-      navigation.navigate('MailConnectOnboarding', { mode: 'settings' });
+      // 2026-12-12 경량화: 주소 안내 화면을 건너뛰고 manaba 연결 화면(칸 자동 채우기)으로 바로
+      navigation.navigate('ManabaReminderSetup');
     });
     // 「はじめのNステップ」에서 時間割를 고른 경우: 時間割 탭으로 가서 一括取り込み 를 1회 연다 (2026-12-11)
     AsyncStorage.getItem(OPEN_TIMETABLE_IMPORT_KEY).then((v) => {
@@ -402,13 +403,14 @@ export default function HomeScreen({ navigation }) {
   }, [anySheet]);
 
   // 안내 창·홈 배너 공통: 단계에 맞는 곳으로 보낸다
-  //   none → 메일 연결 온보딩(처음부터) / pending → 주소·설정 가이드 / no-push → 허용 팝업 또는 설정 앱
+  //   none → 메일 연결 온보딩(처음부터) / pending → manaba 연결 화면 / no-push → 허용 팝업 또는 설정 앱
   //   (예전 no-push 배너는 마이페이지로만 가서, 알림을 켤 방법이 없었다)
   const handleSetupAction = async () => {
     if (setupStage === 'none') {
       navigation.navigate('MailConnectOnboarding');
     } else if (setupStage === 'pending') {
-      navigation.navigate('MailConnectOnboarding', { mode: 'settings' });
+      // 2026-12-12 경량화: 주소 안내 화면 없이 manaba 연결 화면(칸 자동 채우기)으로 바로
+      navigation.navigate('ManabaReminderSetup');
     } else if (setupStage === 'no-push') {
       if (pushAction === 'settings') {
         Linking.openSettings().catch(() => {});

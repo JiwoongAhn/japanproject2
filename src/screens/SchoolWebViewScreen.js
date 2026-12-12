@@ -93,6 +93,8 @@ export default function SchoolWebViewScreen({ navigation, route }) {
   const {
     url, title, autoLogin = false, forTimetableImport = false, syllabusTarget = null,
     aiTimetable = false, aiTimetableGuide = null,
+    // returnTo: 미리보기에서 저장한 뒤 돌아갈 화면 (manaba 연결 중 「待っている間に時間割を取り込む」 — 2026-12-12)
+    returnTo = null,
   } = route.params ?? {};
   // 과목별 시라바스 모드: 클릭할 kaede 셀 id (형식이 안 맞으면 null → 일반 모드처럼 동작)
   const syllabusCellId = syllabusTarget ? buildKaedeCellId(syllabusTarget) : null;
@@ -108,7 +110,8 @@ export default function SchoolWebViewScreen({ navigation, route }) {
   );
   const cookieKey = useMemo(() => cookieKeyForUrl(url), [url]);
   const webViewRef = useRef(null);
-  const relogin = useAutoRelogin({ webViewRef, links, enabled: autoLogin });
+  // 시간표 가져오기에서는 첫 로그인 때 「自動ログイン情報が見つかりません」 창을 띄우지 않는다 (로그인 화면이 그대로 보이므로)
+  const relogin = useAutoRelogin({ webViewRef, links, enabled: autoLogin, noCredsAlert: !forTimetableImport });
   const aiImport = useAiTimetableImport({
     navigation,
     universityName: getUniversityInfo(session?.user?.email)?.name,
@@ -117,6 +120,7 @@ export default function SchoolWebViewScreen({ navigation, route }) {
   const sawLoginPageRef = useRef(false);          // 비밀번호 칸이 있는 로그인 페이지를 본 적 있는지
   const redirectedToTimetableRef = useRef(false); // 시간표 페이지로 1회만 자동 이동
   const syllabusClickedRef = useRef(false);       // 과목별 시라바스 링크 자동 클릭은 1회만
+  const autoExtractedRef = useRef(false);         // MY時間割 도착 시 자동 읽기는 1회만 (다시 읽기는 버튼으로)
   const [loading, setLoading] = useState(true);
   const [canGoBack, setCanGoBack] = useState(false);
   const [currentUrl, setCurrentUrl] = useState(url ?? ''); // 현재 보고 있는 페이지 URL
@@ -214,8 +218,14 @@ export default function SchoolWebViewScreen({ navigation, route }) {
     if (syllabusClickedRef.current) return; // 시라바스 클릭 이후 페이지들은 손대지 않음
     const here = (msg.url || '').toLowerCase();
     if (here.includes('mytimetable')) {
-      // 시간표 페이지 도착. 일괄취급이면 추출 버튼이 뜨므로 그대로 두고,
+      // 시간표 페이지 도착. 일괄취급이면 앱이 1회 자동으로 읽는다(2026-12-12 경량화 — 학생이 「取り込む」를 찾지 않게).
+      // 실패하거나 다시 읽고 싶으면 아래 「時間割を取り込む」 버튼이 그대로 있다.
       // 과목별 시라바스면 해당 셀의 링크를 대신 눌러준다.
+      if (forTimetableImport && !autoExtractedRef.current) {
+        autoExtractedRef.current = true;
+        setTimeout(() => webViewRef.current?.injectJavaScript(KAEDE_EXTRACT_JS), 500);
+        return;
+      }
       if (syllabusCellId) {
         syllabusClickedRef.current = true;
         webViewRef.current?.injectJavaScript(buildSyllabusClickJS(syllabusCellId));
@@ -280,6 +290,16 @@ export default function SchoolWebViewScreen({ navigation, route }) {
     // 지금 학기(수업이 없으면 다른 학기)를 먼저 보여 주고, 다른 학기는 미리보기 위 탭으로 바꾼다.
     const counts = { spring: springCount, fall: fallCount };
     const { term, other } = pickImportTerm({ springCount, fallCount, current: getCurrentTerm() });
+    if (returnTo) {
+      // manaba 연결 화면을 뒤에 열어 둔 채 미리보기를 위에 띄운다 (MainTab 으로 가면 그 화면이 닫혀 버림)
+      navigation.navigate('ImportPreview', {
+        parseResult: byTerm(term),
+        defaultTerm: term,
+        altTerm: other ? { term: other, parseResult: byTerm(other), count: counts[other] } : null,
+        returnTo,
+      });
+      return;
+    }
     navigation.navigate('MainTab', {
       screen: 'Timetable',
       params: {

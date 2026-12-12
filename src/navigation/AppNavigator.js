@@ -18,6 +18,7 @@ import OnboardingScreen from '../screens/auth/OnboardingScreen';
 import QuickStartScreen from '../screens/auth/QuickStartScreen';
 import MailConnectOnboardingScreen from '../screens/auth/MailConnectOnboardingScreen';
 import ManabaReminderSetupScreen from '../screens/manaba/ManabaReminderSetupScreen';
+import BulkAddPreviewScreen from '../screens/timetable/BulkAddPreviewScreen';
 import NoticePreviewModal from '../screens/notice/NoticePreviewModal';
 import PrivacyConsentScreen, { PRIVACY_CONSENT_KEY } from '../screens/auth/PrivacyConsentScreen';
 import PushPrimingScreen, { PUSH_PRIMING_KEY } from '../screens/auth/PushPrimingScreen';
@@ -233,6 +234,13 @@ export default function AppNavigator() {
         <RootStack.Screen
           name="ManabaReminderSetup"
           component={ManabaReminderSetupWide}
+          options={{ presentation: 'modal' }}
+        />
+        {/* manaba 연결 중 「待っている間に時間割を取り込む」의 미리보기 (2026-12-12).
+            시간표 탭 스택으로 가면 뒤에 열어 둔 manaba 연결 화면이 닫혀서, 같은 화면을 루트 모달로 한 번 더 등록 */}
+        <RootStack.Screen
+          name="ImportPreview"
+          component={BulkAddPreviewScreen}
           options={{ presentation: 'modal' }}
         />
         {/* 마이페이지 "使い方をもう一度見る"에서 여는 온보딩 다시 보기(모달, DB 미변경) */}

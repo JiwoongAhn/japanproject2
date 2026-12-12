@@ -29,7 +29,9 @@ import {
 const FAIL_TITLE = '自動ログインに失敗しました';
 const FAIL_BODY = 'IDまたはパスワードが変わった可能性があります。手動でログインしてください。';
 
-export function useAutoRelogin({ webViewRef, links, enabled = true }) {
+// noCredsAlert=false: 저장된 ID/PW 가 없을 때(=첫 로그인) 「自動ログイン情報が見つかりません」 창을 띄우지 않는다.
+//   화면이 이미 「ログインしてください」를 안내하고 있으면 창은 한 번 더 누르게 하는 마찰일 뿐 (2026-12-12)
+export function useAutoRelogin({ webViewRef, links, enabled = true, noCredsAlert = true }) {
   const [autoRelogging, setAutoRelogging] = useState(false);
   // 현재 페이지 로드 사이클 내에서 한 번만 트리거하기 위한 가드 (연속 onLoadEnd 방지)
   const autoReloggedRef = useRef(false);
@@ -132,6 +134,7 @@ export function useAutoRelogin({ webViewRef, links, enabled = true }) {
         clearTimer();
         setAutoRelogging(false);
         autoReloggedRef.current = false; // 수동 제출 후 폼 재출현을 '자동입력 거부'로 오판하지 않도록
+        if (!noCredsAlert) return;
         Alert.alert(
           '自動ログイン情報が見つかりません',
           '一度手動でログインすると、次回から自動でログインできます。'

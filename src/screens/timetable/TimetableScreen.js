@@ -143,7 +143,6 @@ export default function TimetableScreen({ navigation, route }) {
   //   그 외 학교 → AI 스크린샷 읽기 안내 시트 (2026-10-21: 학교 사이트·붙여넣기는 숨김, AiImportSheet SHOW_OTHER_METHODS)
   const canBulkImport = true;
   const hasDedicatedImport = !!links.timetableUrl;
-  const portalLabel = links.portalLabel ?? '学校のシステム';
   const aiImport = useAiTimetableImport({ navigation, universityName: universityInfo.name });
   const [aiSheetVisible, setAiSheetVisible] = useState(false);
   const [pendingAiAction, setPendingAiAction] = useState(null); // 동의 후 이어서 할 동작
@@ -196,23 +195,13 @@ export default function TimetableScreen({ navigation, route }) {
       setAiSheetVisible(true);
       return;
     }
-    Alert.alert(
-      '時間割の一括取り込み',
-      `${portalLabel} にログインして時間割を自動で取り込みます。よろしいですか?`,
-      [
-        { text: 'キャンセル', style: 'cancel' },
-        {
-          text: '接続する',
-          onPress: () =>
-            navigation.navigate('SchoolWeb', {
-              url: links.timetableUrl,
-              title: '時間割の取り込み',
-              autoLogin: true,
-              forTimetableImport: true, // 이 경로(일괄추가)에서만 '時間割を取り込む' 버튼 노출
-            }),
-        },
-      ]
-    );
+    // 2026-12-12 경량화: 「接続する」 확인창 없이 바로 연다 (닫기는 열린 화면의 閉じる)
+    navigation.navigate('SchoolWeb', {
+      url: links.timetableUrl,
+      title: '時間割の取り込み',
+      autoLogin: true,
+      forTimetableImport: true, // 이 경로(일괄추가)에서만 '時間割を取り込む' 버튼 노출 + MY時間割 자동 읽기
+    });
   };
 
   // 「はじめのNステップ」 → 홈 → 여기로 autoImport 값(시각)을 들고 오면 一括取り込み 를 1회 연다 (2026-12-11).

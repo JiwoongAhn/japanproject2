@@ -305,14 +305,14 @@ export default function MailConnectOnboardingScreen({ navigation, route }) {
           </View>
 
           {/* ② 설정 페이지 안내 */}
-          <Text style={guide.stepLabel}>② manabaの「携帯メールアドレス」欄に貼り付け</Text>
+          <Text style={guide.stepLabel}>② manabaで「設定」を押すだけ</Text>
           <Text style={guide.stepDesc}>
-            ログイン済みのまま、manabaのリマインダ設定ページが開きます。{'\n'}
-            上のアドレスを<Text style={guide.strong}>「携帯メールアドレス」</Text>欄に貼り付けて、manabaの<Text style={guide.strong}>「保存」</Text>を押してください。
+            manabaのメールアドレス設定が開き、上のアドレスは<Text style={guide.strong}>アプリが入力</Text>しておきます。
+            manabaの<Text style={guide.strong}>「設定」</Text>を押すと確認コードが届き、コードもアプリが入力します。
           </Text>
           <Text style={guide.noteBox}>
-            💡 通知はこのアプリにまとめて届きます。{'\n'}
-            すでにmanabaに他のメールを登録していると、同じ通知がメールとアプリの両方に届くことがあります。アプリの通知だけにしたい場合は、manabaの「メールアドレス」欄を空にしてください。
+            💡 通知はこのアプリに1回だけ届きます。{'\n'}
+            メールでも受け取りたいときは、いつでもマイページ → 通知 →「manabaの受け取り方」から変更できます（メールとアプリで2回届きます）。
           </Text>
 
           <View style={guide.hintRow}>

@@ -23,6 +23,13 @@ export const colors = {
   hot:           '#FF5A36',   // 게시판 「リアルタイム人気」 HOT 배지
   hotSoft:       '#FFF0EB',
 
+  // manaba 화면 위에 앱이 붙이는 안내 띠 — 진짜 manaba 색 (2026-12-12 사용자 폰 스크린샷에서 추출)
+  // 학생이 「학교 공식 manaba 화면」임을 알아보고 안심하게. 앱 자체 버튼·화면은 계속 primary(파랑)
+  manabaBar:     '#A8CD60',   // manaba 상단 띠·표 테두리
+  manabaSoft:    '#E4F9C3',   // manaba 표 라벨 칸 배경
+  manabaDeep:    '#649A2E',   // manaba 진한 초록 (배지 배경)
+  manabaText:    '#3F6B17',   // manabaSoft 위 작은 글씨 (명암비 4.5 이상)
+
   // 배경
   background:    '#F2F4F6',   // 앱 전체 배경
   surface:       '#FFFFFF',   // 카드 배경

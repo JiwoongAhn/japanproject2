@@ -56,13 +56,17 @@ export default function BulkAddPreviewScreen({ navigation, route }) {
   const defaultTerm = route?.params?.defaultTerm ?? 'spring';
   // 다른 학기 결과 (kaede-i 一括取り込み 만, 2026-12-11) — 있으면 위에 학기 탭을 보여 준다
   const altTerm = route?.params?.altTerm ?? null;
+  // manaba 연결 중 「待っている間に時間割を取り込む」로 왔으면 저장 뒤 그 화면으로 돌아간다 (2026-12-12)
+  // 이때는 루트 모달 'ImportPreview' 로 열린다 (시간표 탭 스택이 아님)
+  const returnTo = route?.params?.returnTo ?? null;
   // 학기 탭 전환: 항목 state 가 처음 한 번만 만들어지므로 화면을 새로 열어 바꾼다 (편집 전 단계라 잃을 것 없음)
   const switchTerm = () => {
     if (!altTerm) return;
-    navigation.replace('BulkAddPreview', {
+    navigation.replace(route?.name ?? 'BulkAddPreview', {
       parseResult: altTerm.parseResult,
       defaultTerm: altTerm.term,
       altTerm: { term: defaultTerm, parseResult, count: (parseResult.parsed ?? []).length },
+      returnTo,
     });
   };
 
@@ -282,6 +286,11 @@ export default function BulkAddPreviewScreen({ navigation, route }) {
 
       if (rows.length === 0) {
         setSaving(false);
+        if (returnTo) {
+          // 이미 다 등록돼 있음 → 따로 묻지 않고 manaba 연결 화면으로
+          navigation.navigate(returnTo, { importedCount: 0 });
+          return;
+        }
         // 추가할 새 수업이 없음(이미 전부 등록됨/정보 부족) → 막다른 OK 대신
         // "원래 화면으로 돌아가시겠습니까?" 확인 → 시간표 첫 화면으로 복귀
         Alert.alert(
@@ -307,6 +316,12 @@ export default function BulkAddPreviewScreen({ navigation, route }) {
       const message = skipped.length > 0
         ? `${rows.length}件を追加しました\n（${skipped.length}件は重複・情報不足のためスキップ）`
         : `${rows.length}件を追加しました`;
+
+      if (returnTo) {
+        // 완료 창 없이 바로 돌아간다 — 돌아간 화면이 「時間割は保存しました（N件）」를 보여 준다
+        navigation.navigate(returnTo, { importedCount: rows.length });
+        return;
+      }
 
       Alert.alert('完了', message, [
         // popToTop: 입력·미리보기 화면을 모두 닫고 시간표 첫 화면으로 한 번에 복귀

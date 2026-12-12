@@ -84,13 +84,13 @@ appId: com.jiwoongahn.unione
     notVisible: ".*課題を追加.*"
     timeout: 5000
 
-# 4) 一括 → 국사관은 kaede-i 접속 확인 알림 (붙여넣기 화면은 kaede 미지원 학교만)
+# 4) 一括 → 국사관은 확인창 없이 kaede-i 화면이 바로 열린다 (2026-12-12 경량화)
 - tapOn: ".*一括.*"
 - extendedWaitUntil:
-    visible: "接続する"
+    visible: "時間割の取り込み"
     timeout: 10000
-- takeScreenshot: 04_bulk_alert
-- tapOn: "キャンセル"
+- takeScreenshot: 04_bulk_webview
+- tapOn: "閉じる"
 - extendedWaitUntil:
     notVisible: ".*課題を追加.*"
     timeout: 5000
