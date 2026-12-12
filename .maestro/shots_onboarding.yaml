@@ -1,7 +1,8 @@
 # ─────────────────────────────────────────────────────────────────────────────
 # shots_onboarding.yaml — 온보딩 슬라이드 스크린샷 순회 (scripts/shot-devices.sh 전용)
 #
-# 신규 설치 상태 → 환영 → 동의 → 딥링크로 세션 주입 → 통지 프리퍼미션 → 온보딩 6장+요약
+# 신규 설치 상태 → 환영(약관 동의 포함) → 딥링크로 세션 주입 → 통지 프리퍼미션 → 「はじめの2ステップ」
+# (2026-12-11 경량화: 동의 화면·온보딩 슬라이드가 없어짐)
 # 매 장 takeScreenshot 으로 저장. 파일은 실행 디렉터리(스크립트가 기기별 폴더로 cd) 에 떨어진다.
 #
 # 필요 env: DEEP_LINK (unione://auth/callback#access_token=...&refresh_token=...)
@@ -32,28 +33,23 @@ appId: com.jiwoongahn.unione
       - tapOn:
           point: "50%,12%"
 
-# 1) 환영 화면
+# 1) 환영 화면 (약관 동의 포함)
 - extendedWaitUntil:
-    visible: "始める"
+    visible: "同意してはじめる"
     timeout: 60000  # Debug 빌드는 Metro 번들 수신에 시간이 걸린다
 - takeScreenshot: 01_welcome
-- tapOn: "始める"
-
-# 2) 개인정보 동의 (본문 끝까지 스크롤해야 체크 가능)
+# 약관 링크 → 아래에서 올라오는 창으로 본문 확인
+- tapOn: "利用規約"
 - extendedWaitUntil:
-    visible: "プライバシーポリシー・利用規約"
-    timeout: 15000
-- takeScreenshot: 02_consent
-# 바닥에 닿으면 힌트 문구가 사라진다 → 보이는 동안 계속 내린다
-- repeat:
-    while:
-      visible: "↓ 最後までスクロールしてください"
-    commands:
-      - scroll   # ⚠️ 'swipe: direction: UP' 은 iOS 26 시뮬레이터에서 스크롤이 안 돼 scroll 사용
-- tapOn: "上記のプライバシーポリシーおよび利用規約に同意します"
-- tapOn: "同意して始める"
+    visible: "閉じる"
+    timeout: 10000
+- takeScreenshot: 02_terms_sheet
+# ⚠️ 시트 바깥(어두운 영역)도 접근성 이름이 「閉じる」라 글자로 찾으면 그쪽 한가운데를 누른다 → 버튼 위치를 직접 탭
+- tapOn:
+    point: "50%,93%"
+- tapOn: "同意してはじめる"
 
-# 3) 학교 선택(로그인 전) 화면 → 딥링크로 세션 주입
+# 2) 학교 선택(로그인 전) 화면 → 딥링크로 세션 주입
 - extendedWaitUntil:
     visible: "大学を選んでください"
     timeout: 15000
@@ -64,30 +60,15 @@ appId: com.jiwoongahn.unione
     text: "열기|開く|Open"
     optional: true
 
-# 4) 통지 프리퍼미션 (기기 1회)
+# 3) 통지 프리퍼미션 (기기 1회)
 - extendedWaitUntil:
     visible: "あとで設定する"
     timeout: 30000
 - takeScreenshot: 04_push_priming
 - tapOn: "あとで設定する"
 
-# 5) 온보딩 6장 + 요약
+# 4) 「はじめのNステップ」
 - extendedWaitUntil:
-    visible: "次へ"
+    visible: "はじめの.*ステップ"
     timeout: 20000
-- takeScreenshot: 05_onboarding_1
-- tapOn: "次へ"
-- takeScreenshot: 06_onboarding_2
-- tapOn: "次へ"
-- takeScreenshot: 07_onboarding_3
-- tapOn: "次へ"
-- takeScreenshot: 08_onboarding_4
-- tapOn: "次へ"
-- takeScreenshot: 09_onboarding_5
-- tapOn: "次へ"
-- takeScreenshot: 10_onboarding_6
-- tapOn: "次へ"
-- extendedWaitUntil:
-    visible: "準備はこれだけ！"
-    timeout: 10000
-- takeScreenshot: 11_onboarding_summary
+- takeScreenshot: 05_quickstart

@@ -59,7 +59,7 @@ function getTodayCol() {
 }
 
 
-export default function TimetableScreen({ navigation }) {
+export default function TimetableScreen({ navigation, route }) {
   const { confirm, confirmElement } = useConfirm();
   const { session } = useAuth();
   const { handleScroll } = useTabBarScroll();
@@ -214,6 +214,18 @@ export default function TimetableScreen({ navigation }) {
       ]
     );
   };
+
+  // 「はじめのNステップ」 → 홈 → 여기로 autoImport 값(시각)을 들고 오면 一括取り込み 를 1회 연다 (2026-12-11).
+  // 같은 값으로 두 번 열리지 않게 처리한 값을 기억하고, 파라미터도 지운다.
+  const autoImport = route?.params?.autoImport;
+  const handledAutoImportRef = useRef(null);
+  useEffect(() => {
+    if (!autoImport || handledAutoImportRef.current === autoImport) return;
+    handledAutoImportRef.current = autoImport;
+    navigation.setParams({ autoImport: undefined });
+    handleBulkImport();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [autoImport]);
 
   // 과목별 시라바스: kaede-i(timetableUrl 있는 학교)만. MY時間割를 WebView로 열고
   // 해당 셀(요일·교시·학기)의 シラバス 링크를 SchoolWebViewScreen이 자동 클릭한다.

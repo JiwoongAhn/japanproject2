@@ -21,20 +21,11 @@ appId: com.jiwoongahn.unione
       - tapOn:
           point: "50%,12%"
 
+# 환영(약관 동의 포함, 2026-12-11~ 한 장)
 - extendedWaitUntil:
-    visible: "始める"
+    visible: "同意してはじめる"
     timeout: 60000
-- tapOn: "始める"
-- extendedWaitUntil:
-    visible: "プライバシーポリシー・利用規約"
-    timeout: 30000
-- repeat:
-    while:
-      visible: "↓ 最後までスクロールしてください"
-    commands:
-      - scroll
-- tapOn: "上記のプライバシーポリシーおよび利用規約に同意します"
-- tapOn: "同意して始める"
+- tapOn: "同意してはじめる"
 
 - extendedWaitUntil:
     visible: "大学を選んでください"

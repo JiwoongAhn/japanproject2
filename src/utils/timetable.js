@@ -271,3 +271,14 @@ export function computeCommonFreeCells(mySelectedKeys, friendCourses, periods) {
   }
   return { friendHasTimetable: true, commonKeys };
 }
+
+// 一括取り込み 때 먼저 보여 줄 학기 (2026-12-11 경량화: 학기 고르는 창 없애기).
+// 지금 학기에 수업이 있으면 지금 학기, 없으면 수업이 있는 다른 학기.
+// other = 미리보기 위 탭으로 바꿀 수 있는 학기 (그 학기 수업이 0건이면 null)
+export function pickImportTerm({ springCount = 0, fallCount = 0, current = getCurrentTerm() } = {}) {
+  const count = { spring: springCount, fall: fallCount };
+  const otherOf = (t) => (t === 'spring' ? 'fall' : 'spring');
+  const term = count[current] > 0 ? current : otherOf(current);
+  const other = otherOf(term);
+  return { term, other: count[other] > 0 ? other : null };
+}

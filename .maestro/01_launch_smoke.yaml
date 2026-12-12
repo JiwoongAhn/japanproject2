@@ -19,8 +19,8 @@ appId: com.jiwoongahn.unione
 # 세션 확인(스플래시) 시간이 있을 수 있어 넉넉히 잡는다.
 # 이 텍스트가 보이면 = JS 번들 로드 성공 + supabase createClient 성공 = 크래시 없음.
 - extendedWaitUntil:
-    visible: "プライバシーポリシー"
+    visible: "UniOne"
     timeout: 20000
 
-# 동의 버튼까지 보이면 화면이 완전히 렌더된 것으로 본다.
-- assertVisible: "同意して始める"
+# 동의 버튼까지 보이면 화면이 완전히 렌더된 것으로 본다 (2026-12-11~ 환영 화면에 동의가 합쳐짐)
+- assertVisible: "同意してはじめる"

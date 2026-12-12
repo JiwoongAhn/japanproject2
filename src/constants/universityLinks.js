@@ -32,6 +32,8 @@ export const universityLinks = {
     syllabusUrl: 'https://kaedei.kokushikan.ac.jp/Syllabus/Top.aspx',
     // manaba 자체 ID/PW 폼 + kaede-i 폼 모두 자동입력 (2026-09-18 실기 검증)
     autoLoginHosts: ['kokushikan.manaba.jp', 'kaedei.kokushikan.ac.jp'],
+    // manaba 와 kaede-i 는 같은 학번·비밀번호 (2026-12-11 재학생 확인) → 한쪽에서 로그인하면 둘 다 저장
+    sharedLoginHosts: ['kokushikan.manaba.jp', 'kaedei.kokushikan.ac.jp'],
   },
 
   // ── 배치 1 ────────────────────────────────────────────────────────────────

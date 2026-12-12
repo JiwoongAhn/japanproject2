@@ -33,6 +33,9 @@ describe('수정한 화면 모듈 로드 스모크', () => {
     ['AppSettingsScreen', '../src/screens/profile/AppSettingsScreen'],
     ['MailConnectOnboardingScreen', '../src/screens/auth/MailConnectOnboardingScreen'],
     ['OnboardingScreen', '../src/screens/auth/OnboardingScreen'],
+    // ↓ 2026-12-11 첫 설정 경량화
+    ['QuickStartScreen', '../src/screens/auth/QuickStartScreen'],
+    ['WelcomeScreen', '../src/screens/auth/WelcomeScreen'],
     ['PhoneMockup', '../src/components/PhoneMockup'],
     ['SchoolWebViewScreen', '../src/screens/SchoolWebViewScreen'],
     ['TimetableScreen', '../src/screens/timetable/TimetableScreen'],

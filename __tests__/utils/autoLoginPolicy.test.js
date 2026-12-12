@@ -66,3 +66,26 @@ describe('lmsEntryFor', () => {
     expect(lmsEntryFor(undefined)).toBeNull();
   });
 });
+
+describe('credSaveHostsFor (같은 ID/PW 묶음 저장, 2026-12-11)', () => {
+  const { credSaveHostsFor } = require('../../src/utils/autoLoginPolicy');
+  const { universityLinks } = require('../../src/constants/universityLinks');
+  const kok = universityLinks.kokushikan;
+  it('CS-01: 국사관 manaba 에서 로그인하면 manaba·kaede-i 둘 다', () => {
+    expect(credSaveHostsFor('https://kokushikan.manaba.jp/ct/login', kok))
+      .toEqual(['kokushikan.manaba.jp', 'kaedei.kokushikan.ac.jp']);
+  });
+  it('CS-02: kaede-i 에서 로그인해도 둘 다', () => {
+    expect(credSaveHostsFor('https://kaedei.kokushikan.ac.jp/Login.aspx', kok)).toHaveLength(2);
+  });
+  it('CS-03: 묶음이 없는 학교는 그 호스트 하나만', () => {
+    expect(credSaveHostsFor('https://kokushikan.manaba.jp/x', KOK)).toEqual(['kokushikan.manaba.jp']);
+  });
+  it('CS-04: 자동입력 비허용 호스트는 저장하지 않는다', () => {
+    expect(credSaveHostsFor('https://evil.example.com/login', kok)).toEqual([]);
+  });
+  it('CS-05: 묶음 안이라도 autoLoginHosts 에 없는 호스트는 빠진다', () => {
+    const links = { autoLoginHosts: ['a.ac.jp'], sharedLoginHosts: ['a.ac.jp', 'b.ac.jp'] };
+    expect(credSaveHostsFor('https://a.ac.jp/', links)).toEqual(['a.ac.jp']);
+  });
+});

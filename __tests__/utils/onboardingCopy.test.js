@@ -99,3 +99,26 @@ describe('buildOnboardingCopy', () => {
     expect(loginTargetsFor({})).toEqual([]);
   });
 });
+
+describe('buildQuickStartSteps (2026-12-11 경량화)', () => {
+  const { buildQuickStartSteps } = require('../../src/utils/onboardingCopy');
+  it('QS-01: 국사관 = manaba → 時間割(kaede-i) 2단계', () => {
+    const q = buildQuickStartSteps(universityLinks.kokushikan);
+    expect(q.title).toBe('はじめの2ステップ');
+    expect(q.steps.map((s) => s.key)).toEqual(['manaba', 'timetable']);
+    expect(q.steps[1].sub).toContain('kaede-iから自動');
+    expect(q.cta).toBe('1からはじめる');
+    expect(q.showDeviceOnlyNote).toBe(true);
+  });
+  it('QS-02: manaba 없는 학교 = 時間割(스크린샷) 1단계', () => {
+    const q = buildQuickStartSteps({ homepageUrl: 'https://example.ac.jp' });
+    expect(q.title).toBe('はじめの1ステップ');
+    expect(q.steps.map((s) => s.key)).toEqual(['timetable']);
+    expect(q.steps[0].sub).toContain('スクショ');
+    expect(q.cta).toBe('はじめる');
+    expect(q.showDeviceOnlyNote).toBe(false);
+  });
+  it('QS-03: 링크 정보가 없어도 깨지지 않는다', () => {
+    expect(buildQuickStartSteps(undefined).steps).toHaveLength(1);
+  });
+});

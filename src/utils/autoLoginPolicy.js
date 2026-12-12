@@ -36,3 +36,18 @@ export function lmsEntryFor(links) {
   if (links?.lmsUrl) return { url: links.lmsUrl, label: links.lmsLabel ?? 'LMS', kind: 'lms' };
   return null;
 }
+
+// 로그인 폼에서 캡처한 ID/PW 를 어느 호스트 이름으로 저장할지 (2026-12-11).
+// 같은 ID/PW 를 쓰는 사이트 묶음(universityLinks[id].sharedLoginHosts)에 속하면 묶음 전체에,
+// 아니면 그 호스트 하나에만 저장한다. 자동입력 허용(autoLoginHosts) 호스트만 돌려준다.
+// 읽을 때는 각 호스트 것만 읽으므로, 한쪽만 로그아웃하면 그쪽 저장분만 지워진다(기존 규칙 유지).
+export function credSaveHostsFor(url, links) {
+  const h = hostOf(url);
+  if (!h || !isAutoLoginHost(url, links)) return [];
+  const shared = Array.isArray(links?.sharedLoginHosts)
+    ? links.sharedLoginHosts.map((x) => String(x).toLowerCase())
+    : [];
+  if (!shared.includes(h)) return [h];
+  const allowed = autoLoginHostsFor(links);
+  return shared.filter((x) => allowed.includes(x));
+}

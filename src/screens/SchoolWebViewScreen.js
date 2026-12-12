@@ -29,7 +29,7 @@ import { hostOf } from '../utils/autoLoginPolicy';
 import { useAuth } from '../lib/AuthProvider';
 import { findUniversityByEmail, getUniversityInfo, getUniversityLinks } from '../utils/university';
 import { parseTimetable } from '../utils/timetableRouter';
-import { getCurrentTerm, termLabel } from '../utils/timetable';
+import { getCurrentTerm, pickImportTerm } from '../utils/timetable';
 import { shouldShowExtractButton } from '../utils/timetableImport';
 import { buildKaedeCellId, buildSyllabusClickJS } from '../utils/syllabusLink';
 import { CAPTURE_PAGE_JS, buildSiteGuide } from '../utils/aiTimetable';
@@ -276,27 +276,21 @@ export default function SchoolWebViewScreen({ navigation, route }) {
       );
       return;
     }
-    // 옵션B: 모달을 닫으며 시간표 탭의 미리보기 화면으로 선택한 학기 결과만 전달
-    const goPreview = (term) =>
-      navigation.navigate('MainTab', {
-        screen: 'Timetable',
+    // 2026-12-11 경량화: 학기 고르는 창 없이 바로 미리보기로.
+    // 지금 학기(수업이 없으면 다른 학기)를 먼저 보여 주고, 다른 학기는 미리보기 위 탭으로 바꾼다.
+    const counts = { spring: springCount, fall: fallCount };
+    const { term, other } = pickImportTerm({ springCount, fallCount, current: getCurrentTerm() });
+    navigation.navigate('MainTab', {
+      screen: 'Timetable',
+      params: {
+        screen: 'BulkAddPreview',
         params: {
-          screen: 'BulkAddPreview',
-          params: { parseResult: byTerm(term), defaultTerm: term },
+          parseResult: byTerm(term),
+          defaultTerm: term,
+          altTerm: other ? { term: other, parseResult: byTerm(other), count: counts[other] } : null,
         },
-      });
-    const current = getCurrentTerm();
-    const label = (term, n) =>
-      `${termLabel(term)} (${n}件)${term === current ? ' ・今学期' : ''}`;
-    Alert.alert(
-      '時間割の取り込み',
-      `${count}件の授業が見つかりました。\nどの学期の時間割を取り込みますか？`,
-      [
-        { text: 'キャンセル', style: 'cancel' },
-        { text: label('spring', springCount), onPress: () => goPreview('spring') },
-        { text: label('fall', fallCount), onPress: () => goPreview('fall') },
-      ]
-    );
+      },
+    });
   };
 
   // 페이지 로드 완료: 쿠키 저장 + 로그인 폼 프로브 (결과는 handleLoginProbe)

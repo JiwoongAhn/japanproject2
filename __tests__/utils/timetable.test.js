@@ -416,3 +416,16 @@ describe('computeCommonFreeCells (③ 시간표 비교 점검)', () => {
     expect(computeCommonFreeCells(null, null, null).friendHasTimetable).toBe(false);
   });
 });
+
+describe('pickImportTerm (학기 자동 선택, 2026-12-11)', () => {
+  const { pickImportTerm } = require('../../src/utils/timetable');
+  it('PT-01: 지금 학기에 수업이 있으면 지금 학기, 다른 학기는 탭으로', () => {
+    expect(pickImportTerm({ springCount: 10, fallCount: 12, current: 'fall' })).toEqual({ term: 'fall', other: 'spring' });
+  });
+  it('PT-02: 지금 학기가 0건이면 수업 있는 학기로', () => {
+    expect(pickImportTerm({ springCount: 9, fallCount: 0, current: 'fall' })).toEqual({ term: 'spring', other: null });
+  });
+  it('PT-03: 다른 학기가 0건이면 탭 없음', () => {
+    expect(pickImportTerm({ springCount: 0, fallCount: 5, current: 'fall' })).toEqual({ term: 'fall', other: null });
+  });
+});

@@ -105,3 +105,37 @@ export function buildOnboardingCopy(links) {
     showMailConnectCta: usesManaba,
   };
 }
+
+// 「はじめのNステップ」 한 장 (2026-12-11 경량화: 신규 가입 직후 슬라이드 6장 대신).
+// 기능 소개는 사람이 직접 하거나 마이페이지 「使い方をもう一度見る」로 보고,
+// 여기서는 남기는 데 꼭 필요한 설정(통지·시간표)만 순서대로 보여 준다.
+//   steps[].key: 'manaba'(manaba 학교만) | 'timetable'(전 학교)
+export function buildQuickStartSteps(links) {
+  const usesManaba = !!links?.manabaUrl;
+  const hasDedicatedImport = !!links?.timetableUrl;
+  const portal = links?.portalLabel ?? '学校のシステム';
+
+  const steps = [
+    usesManaba && {
+      key: 'manaba',
+      title: 'manabaのお知らせをつなぐ',
+      sub: '課題も自動で追加 · 約2分',
+    },
+    {
+      key: 'timetable',
+      title: '時間割を取り込む',
+      sub: hasDedicatedImport ? `${portal}から自動 · 約1分` : 'スクショから読み取り · 約1分',
+    },
+  ].filter(Boolean);
+
+  return {
+    title: `はじめの${steps.length}ステップ`,
+    lead: usesManaba
+      ? 'ここまで終われば、お知らせも課題も時間割も\n自動でそろいます。'
+      : '時間割を入れると、今日の授業と\n課題の締切がホームにまとまります。',
+    steps,
+    cta: steps.length > 1 ? '1からはじめる' : 'はじめる',
+    // 로그인 정보를 기기에 저장하는 학교만 안심 문구
+    showDeviceOnlyNote: supportsAutoLogin(links),
+  };
+}

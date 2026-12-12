@@ -15,6 +15,7 @@ import SchoolWebViewScreen from '../screens/SchoolWebViewScreen';
 import SplashScreen from '../screens/auth/SplashScreen';
 import AcEmailInputScreen from '../screens/auth/AcEmailInputScreen';
 import OnboardingScreen from '../screens/auth/OnboardingScreen';
+import QuickStartScreen from '../screens/auth/QuickStartScreen';
 import MailConnectOnboardingScreen from '../screens/auth/MailConnectOnboardingScreen';
 import ManabaReminderSetupScreen from '../screens/manaba/ManabaReminderSetupScreen';
 import NoticePreviewModal from '../screens/notice/NoticePreviewModal';
@@ -95,6 +96,14 @@ export default function AppNavigator() {
       .catch(() => setConsented(false));
   }, []);
 
+  // 환영 화면의 「同意してはじめる」 = 환영 + 약관 동의를 한 번에 (2026-12-11 경량화).
+  // 동의 기록 형식은 PrivacyConsentScreen 과 같다(동의 시각). 저장에 실패해도 진행은 막지 않는다.
+  const acceptWelcome = () => {
+    AsyncStorage.setItem(PRIVACY_CONSENT_KEY, new Date().toISOString()).catch(() => {});
+    setConsented(true);
+    markWelcomeSeen();
+  };
+
   // 통지 프리퍼미션 화면 노출 여부 (기기 단위 1회 게이트). null=확인중
   const [pushPrimingDone, setPushPrimingDone] = useState(null);
   useEffect(() => {
@@ -159,7 +168,7 @@ export default function AppNavigator() {
   // 세션은 저장돼 있는데 확인이 계속 실패하는 중 → 로그아웃시키지 말고 재시도 안내
   if (bootStalled) return <SplashScreen onRetry={retryBoot} />;
   if (gate === 'splash') return <SplashScreen />;
-  if (gate === 'welcome') return <WelcomeScreen onStart={markWelcomeSeen} />;
+  if (gate === 'welcome') return <WelcomeScreen onStart={acceptWelcome} />;
   if (gate === 'consent') return <PrivacyConsentScreen onConsent={() => setConsented(true)} />;
 
   const renderContent = () => {
@@ -184,7 +193,8 @@ export default function AppNavigator() {
     if (gate === 'onboarding') {
       return (
         <OnboardingStack.Navigator screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}>
-          <OnboardingStack.Screen name="Onboarding" component={OnboardingScreen} />
+          {/* 2026-12-11 경량화: 신규 회원은 슬라이드 대신 「はじめのNステップ」 한 장. 슬라이드는 OnboardingReview(다시 보기)에 남김 */}
+          <OnboardingStack.Screen name="Onboarding" component={QuickStartScreen} />
         </OnboardingStack.Navigator>
       );
     }

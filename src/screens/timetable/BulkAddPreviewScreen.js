@@ -19,7 +19,7 @@ import Card from '../../components/Card';
 import LoadingDots from '../../components/LoadingDots';
 import AppTextInput from '../../components/AppTextInput';
 import { supabase } from '../../lib/supabase';
-import { buildCourseRows, termLabel } from '../../utils/timetable';
+import { buildCourseRows, termLabel, getCurrentTerm } from '../../utils/timetable';
 import { COURSE_COLORS } from '../../constants/courseColors';
 import { getSyllabusUrl, buildSyllabusFetchJS, matchRoom } from '../../utils/syllabusRoom';
 import { findUniversityByEmail } from '../../utils/university';
@@ -54,6 +54,17 @@ function getDayLabel(day) {
 export default function BulkAddPreviewScreen({ navigation, route }) {
   const parseResult = route?.params?.parseResult ?? { parsed: [], unparsed: [] };
   const defaultTerm = route?.params?.defaultTerm ?? 'spring';
+  // 다른 학기 결과 (kaede-i 一括取り込み 만, 2026-12-11) — 있으면 위에 학기 탭을 보여 준다
+  const altTerm = route?.params?.altTerm ?? null;
+  // 학기 탭 전환: 항목 state 가 처음 한 번만 만들어지므로 화면을 새로 열어 바꾼다 (편집 전 단계라 잃을 것 없음)
+  const switchTerm = () => {
+    if (!altTerm) return;
+    navigation.replace('BulkAddPreview', {
+      parseResult: altTerm.parseResult,
+      defaultTerm: altTerm.term,
+      altTerm: { term: defaultTerm, parseResult, count: (parseResult.parsed ?? []).length },
+    });
+  };
 
   // 미리보기 항목 — 편집/추가가 가능하도록 state로 관리
   // 각 과목에 colorIndex를 자동 배정(서로 다른 색이 순환되도록) → 사용자가 탭으로 변경 가능
@@ -317,6 +328,31 @@ export default function BulkAddPreviewScreen({ navigation, route }) {
         <Text style={styles.headerTitle}>{termLabel(defaultTerm)} 確認 ({selectedCount}件)</Text>
         <View style={styles.headerRight} />
       </View>
+
+      {altTerm && (
+        <View style={styles.termTabs}>
+          {[
+            { term: defaultTerm, count: (parseResult.parsed ?? []).length, on: true },
+            { term: altTerm.term, count: altTerm.count, on: false },
+          ]
+            .sort((a, b) => (a.term === 'spring' ? -1 : 1) - (b.term === 'spring' ? -1 : 1))
+            .map((t) => (
+              <TouchableOpacity
+                key={t.term}
+                style={[styles.termTab, t.on && styles.termTabOn]}
+                onPress={t.on ? undefined : switchTerm}
+                disabled={t.on}
+                activeOpacity={0.7}
+                accessibilityRole="tab"
+                accessibilityState={{ selected: t.on }}
+              >
+                <Text style={[styles.termTabText, t.on && styles.termTabTextOn]}>
+                  {termLabel(t.term)}{t.term === getCurrentTerm() ? '・今学期' : ''} {t.count}件
+                </Text>
+              </TouchableOpacity>
+            ))}
+        </View>
+      )}
 
       <ScrollView
         style={{ flex: 1 }}
@@ -932,4 +968,23 @@ const styles = StyleSheet.create({
     ...typography.bodyStrong,
     color: colors.white,
   },
+  // 학기 탭 (2026-12-11)
+  termTabs: {
+    flexDirection: 'row',
+    gap: spacing.sm,
+    paddingHorizontal: spacing.lg,
+    paddingBottom: spacing.sm,
+  },
+  termTab: {
+    flex: 1,
+    alignItems: 'center',
+    paddingVertical: spacing.sm,
+    borderRadius: radius.md,
+    backgroundColor: colors.white,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  termTabOn: { backgroundColor: colors.primary, borderColor: colors.primary },
+  termTabText: { ...typography.caption, fontWeight: '700', color: colors.textSecondary },
+  termTabTextOn: { color: colors.white },
 });

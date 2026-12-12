@@ -16,7 +16,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Ionicons } from '@expo/vector-icons';
 import { colors } from '../constants/colors';
 import PostReactions from '../components/PostReactions';
-import { OPEN_MAIL_CONNECT_KEY } from '../constants/onboardingFlags';
+import { OPEN_MAIL_CONNECT_KEY, OPEN_TIMETABLE_IMPORT_KEY } from '../constants/onboardingFlags';
 import { HomeSkeleton } from '../components/Skeleton';
 import TodayClasses from '../components/TodayClasses';
 import WeekTimetable from '../components/WeekTimetable';
@@ -251,6 +251,14 @@ export default function HomeScreen({ navigation }) {
       setupPromptShownThisLaunch = true;
       setSetupSheetVisible(false);
       navigation.navigate('MailConnectOnboarding', { mode: 'settings' });
+    });
+    // 「はじめのNステップ」에서 時間割를 고른 경우: 時間割 탭으로 가서 一括取り込み 를 1회 연다 (2026-12-11)
+    AsyncStorage.getItem(OPEN_TIMETABLE_IMPORT_KEY).then((v) => {
+      if (!alive || !v) return;
+      AsyncStorage.removeItem(OPEN_TIMETABLE_IMPORT_KEY).catch(() => {});
+      setupPromptShownThisLaunch = true;
+      setSetupSheetVisible(false);
+      navigation.navigate('Timetable', { screen: 'TimetableMain', params: { autoImport: Date.now() } });
     });
     return () => { alive = false; };
   }, [navigation, userEmail]);

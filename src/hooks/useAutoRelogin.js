@@ -18,7 +18,7 @@ import {
   buildAutoFillJS,
   CAPTURE_CREDENTIALS_JS,
 } from '../utils/schoolCookies';
-import { isAutoLoginHost, hostOf } from '../utils/autoLoginPolicy';
+import { isAutoLoginHost, hostOf, credSaveHostsFor } from '../utils/autoLoginPolicy';
 import {
   AUTO_RELOGIN_TIMEOUT_MS,
   canAttemptAutoRelogin,
@@ -62,8 +62,11 @@ export function useAutoRelogin({ webViewRef, links, enabled = true }) {
     if (!enabled || !msg?.pw) return false;
     const formUrl = msg.host ? `https://${msg.host}` : '';
     if (!isAutoLoginHost(formUrl, links)) return false;
-    console.log('[AUTOLOGIN] 로그인 폼 제출 감지 → ID/PW 저장:', hostOf(formUrl));
-    saveCredentials(credKeyForUrl(formUrl), msg.id, msg.pw);
+    // 같은 ID/PW 를 쓰는 사이트(국사관 manaba·kaede-i)면 한 번에 둘 다 저장 → 다른 쪽도 처음부터 자동 로그인
+    for (const h of credSaveHostsFor(formUrl, links)) {
+      console.log('[AUTOLOGIN] 로그인 폼 제출 감지 → ID/PW 저장:', h);
+      saveCredentials(credKeyForUrl(`https://${h}`), msg.id, msg.pw);
+    }
     return true;
   };
 
